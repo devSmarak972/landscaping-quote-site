@@ -53,11 +53,15 @@ function start() {
 
   hero(); rest(); headings(); staff(); ScrollTrigger.refresh();
 
-  function headings() { // laid like blocks, done in 0.36 s
-    $$('section:not(.hero) h2').forEach(h => {
-      const s = SplitText.create(h, { type: 'words,chars', wordsClass: 'split-w', aria: 'auto' });
-      gsap.from(s.chars, { y: -34, rotation: i => (i % 2 ? 40 : -40), duration: 0.24, stagger: { amount: 0.12 }, ease: 'back.out(1.5)', scrollTrigger: { trigger: h, start: 'top bottom' } });
-    });
+  function headings() { // laid like blocks in 0.36 s, started by time on arrival, so a heading never rests half laid
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      const s = SplitText.create(e.target, { type: 'words,chars', wordsClass: 'split-w', aria: 'auto' });
+      setTimeout(() => s.revert(), 400); // hard stop, so a slow machine still shows the finished heading
+      gsap.from(s.chars, { y: -34, rotation: i => (i % 2 ? 40 : -40), duration: 0.24, stagger: { amount: 0.12 }, ease: 'back.out(1.5)' });
+    }));
+    $$('section:not(.hero) h2').forEach(h => io.observe(h));
   }
 
   /* ---------- hero ---------- */

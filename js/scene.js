@@ -13,6 +13,7 @@ const back = t => 1 + 2.4 * Math.pow(t - 1, 3) + 1.4 * Math.pow(t - 1, 2);
 export function createScene(THREE, canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.autoUpdate = false; // redrawn only when the build or the intro moves
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
@@ -523,6 +524,7 @@ export function createScene(THREE, canvas) {
 
   const tgt = new THREE.Vector3(), wide = new THREE.Vector3(-0.6, 2.75, 0.5), near = new THREE.Vector3(2.1, 0.5, 1.6);
   function frame(time) {
+    if (st.p !== last || st.intro < 1) renderer.shadowMap.needsUpdate = true;
     if (st.p !== last) { build(st.p); last = st.p; }
     const t = time || 0;
     if (st.shake && plate.visible) plate.position.y += Math.sin(t * 90) * 0.012;

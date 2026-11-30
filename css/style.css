@@ -83,8 +83,7 @@ html:not(.motion) .build h2 { font-size: 2rem; margin: 0 0 6px; }
 .course button::before { content: ''; position: absolute; inset: -2px; transform: translateY(-130%); transition: transform .28s cubic-bezier(.4, 0, 1, .6);
   background: linear-gradient(rgba(255, 255, 255, .2) 0 5px, transparent 5px calc(100% - 7px), rgba(20, 5, 0, .32) calc(100% - 7px)), #8f3f2b; }
 .course li:nth-child(3n+1) button::before { background-color: #7d3829; } .course li:nth-child(3n) button::before { background-color: #9a4831; }
-.course .laid button { color: #fff; border-style: solid; border-color: transparent; } .course .laid button::before { transform: none; }
-.course button { transition: color 0s; } .course .laid button { transition: color .05s .2s; }
+.course .laid button { color: #fff; background: #7d3829; border-style: solid; border-color: transparent; } .course .laid button::before { transform: none; }
 .course button b { position: relative; font: inherit; }
 .course .now button { outline: 4px solid var(--hv); outline-offset: -4px; }
 .course button:focus-visible { outline: 3px solid var(--slate); outline-offset: 2px; }
