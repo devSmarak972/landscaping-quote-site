@@ -53,7 +53,7 @@ export function createScene(THREE, canvas) {
   const tSoil = ground('#6d4733', ['#553524', '#7d5540', '#8a6148', '#4a2d1f', '#9a7a62'], 900, 0.6, 4, 0.5, 0.5);
   const tClay = ground('#87523a', ['#774630', '#96604a', '#6d3e2b', '#a4715a', '#b1937f'], 500, 1, 6, 0.4, 0.4);
   const tStone = ground('#848b90', ['#a4aaae', '#6c7378', '#b9bec1', '#5b6166', '#92999d'], 1500, 2, 7, 0.9, 0.9);
-  const tSand = ground('#dfae57', ['#cf9c46', '#eac078', '#c18e3b'], 1600, 0.4, 1.2, 0.6, 0.6);
+  const tSand = ground('#b98a4c', ['#a87a3e', '#c99c5f', '#966a33'], 1600, 0.4, 1.2, 0.6, 0.6);
   const tLawn = ground('#93a077', ['#7f8f64', '#a5b088', '#6f8259', '#b3bb98', '#97a67e'], 2600, 0.5, 2.2, 1, 1);
   const tTar = ground('#4d5257', ['#5c6166', '#42474b', '#696f73'], 2400, 0.4, 1.3, 1.6, 1.2);
   const tConc = ground('#b4b3ab', ['#a6a59d', '#c2c1b9', '#98978f'], 900, 0.5, 2, 0.5, 0.5);
@@ -85,11 +85,11 @@ export function createScene(THREE, canvas) {
   const M = {
     soil: std({ map: tSoil }), clay: std({ map: tClay }), stone: std({ map: tStone, roughness: 1 }), sand: std({ map: tSand }),
     lawn: std({ map: tLawn }), tar: std({ map: tTar }), conc: std({ map: tConc }), brick: std({ map: tBrick }), roof: std({ map: tRoof, roughness: 0.8 }),
-    wallA: std({ map: render_('#e8806f') }), wallB: std({ map: render_('#5f93ad') }),
+    wallA: std({ map: render_('#e3c79a') }), wallB: std({ map: render_('#7d8c95') }),
     white: std({ color: 0xf4f3ee, roughness: 0.6 }), stoneTrim: std({ color: 0xd9d3c4 }), glass: std({ color: 0x27414f, roughness: 0.12, metalness: 0.4 }),
-    curtain: std({ color: 0xd8dcd6 }), door: std({ color: 0x2f5d62, roughness: 0.45 }), black: std({ color: 0x2b2830, roughness: 0.6 }),
+    curtain: std({ color: 0xd8dcd6 }), door: std({ color: 0x8f3f2b, roughness: 0.45 }), black: std({ color: 0x2b2830, roughness: 0.6 }),
     brass: std({ color: 0xd1a03d, roughness: 0.35, metalness: 0.7 }), wood: std({ color: 0xc99a5b }), yellow: std({ color: 0xf0b323, roughness: 0.55 }),
-    orange: std({ color: 0xd9542f, roughness: 0.6 }), steel: std({ color: 0x6f757b, roughness: 0.5, metalness: 0.4 }), pink: new THREE.MeshBasicMaterial({ color: 0xff1c78 }),
+    orange: std({ color: 0xd9542f, roughness: 0.6 }), steel: std({ color: 0x6f757b, roughness: 0.5, metalness: 0.4 }), pink: new THREE.MeshBasicMaterial({ color: 0xe6f51f }),
     granite: std({ color: 0xc3c7c9 }), lead: std({ color: 0x7a8187, roughness: 0.6 }), terracotta: std({ color: 0xb9603f }), bark: std({ color: 0x7c6657 }), green: std({ color: 0x4d7a48 })
   };
   const box = (w, h, d, m, x, y, z, parent = scene) => {
@@ -147,7 +147,7 @@ export function createScene(THREE, canvas) {
   tbox(-0.35, 0.02, 0, 0.95, 3.86, 4.2, M.brick, plot, 1);
   box(0.46, 0.09, 0.44, M.stoneTrim, -0.165, 1.0, 4.03, plot);
   // wheelie bins by the gable
-  [[3.25, 0x3f4a50], [3.85, 0x2f6a4a]].forEach(([x, c]) => {
+  [[3.25, 0x3f4a50], [3.85, 0x7a4436]].forEach(([x, c]) => {
     const g = new THREE.Group(), m = std({ color: c, roughness: 0.6 });
     box(0.46, 0.85, 0.5, m, 0, 0.5, 0, g); box(0.5, 0.07, 0.58, m, 0, 0.96, 0.02, g);
     for (const s of [-0.2, 0.2]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.06, 14), M.black); w.rotation.z = Math.PI / 2; w.position.set(s, 0.1, -0.22); g.add(w); }
@@ -219,7 +219,7 @@ export function createScene(THREE, canvas) {
   // door, steps, canopy
   box(1.3, 2.5, 0.06, M.white, 1.35, 1.3, HF + 0.02, house);
   box(0.94, 2.0, 0.07, M.door, 1.35, 1.1, HF + 0.04, house);
-  for (const [px, py] of [[-0.22, 0.6], [0.22, 0.6], [-0.22, 1.05], [0.22, 1.05]]) box(0.3, 0.32, 0.03, std({ color: 0x274e53, roughness: 0.45 }), 1.35 + px, py, HF + 0.08, house);
+  for (const [px, py] of [[-0.22, 0.6], [0.22, 0.6], [-0.22, 1.05], [0.22, 1.05]]) box(0.3, 0.32, 0.03, std({ color: 0x7a3423, roughness: 0.45 }), 1.35 + px, py, HF + 0.08, house);
   for (const px of [-0.22, 0.22]) box(0.3, 0.55, 0.03, M.glass, 1.35 + px, 1.62, HF + 0.08, house);
   box(0.94, 0.28, 0.05, M.glass, 1.35, 2.3, HF + 0.04, house);
   box(0.24, 0.05, 0.03, M.brass, 1.35, 1.24, HF + 0.1, house);
@@ -334,7 +334,7 @@ export function createScene(THREE, canvas) {
     const wrap = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.06, 8), M.pink); wrap.position.y = 0.14; g.add(wrap);
     g.position.set(x, 0, z); scene.add(g); pegs.push(g);
   });
-  const cord = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), g = new THREE.CylinderGeometry(0.02, 0.02, L, 6); g.translate(0, L / 2, 0); const o = new THREE.Mesh(g, M.pink); o.position.set(x0, 0.2, z0); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(x1 - x0, 0, z1 - z0).normalize()); scene.add(o); lines.push(o); };
+  const cord = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), g = new THREE.CylinderGeometry(0.032, 0.032, L, 6); g.translate(0, L / 2, 0); const o = new THREE.Mesh(g, M.pink); o.position.set(x0, 0.2, z0); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(x1 - x0, 0, z1 - z0).normalize()); scene.add(o); lines.push(o); };
   cord(X0, Z0 + 0.1, X1 - 0.04, Z0 + 0.1); cord(X1 - 0.04, Z0 + 0.1, X1 - 0.04, Z1 - 0.12); cord(X1 - 0.04, Z1 - 0.12, X0, Z1 - 0.12); cord(X0, Z1 - 0.12, X0, Z0 + 0.1); cord(X0, 1.35, X1 - 0.04, 1.35);
   const level = new THREE.Group(); scene.add(level);
   box(1.3, 0.16, 0.06, M.yellow, 0, 0, 0, level); box(0.22, 0.09, 0.065, std({ color: 0xc9f25b, emissive: 0x6b8a1c }), 0, 0.02, 0, level); box(0.07, 0.05, 0.07, M.white, 0, 0.03, 0, level);
@@ -543,17 +543,17 @@ export function createScene(THREE, canvas) {
       spl.forEach((s, i) => { const f = (t * 1.6 + s.o) % 1; o3.position.set(s.x, 0.02, s.z); o3.rotation.set(-Math.PI / 2, 0, 0); o3.scale.setScalar(f * 0.12 * (1 - f) * 3.4 * st.wet); o3.updateMatrix(); splash.setMatrixAt(i, o3.matrix); });
       splash.instanceMatrix.needsUpdate = true;
     }
-    // portrait screens need a smaller view, so the model keeps its width
-    const wideH = st.aspect < 1.2 ? Math.max(24, 16 / Math.max(st.aspect, 0.55)) : 16.4;
-    const nearH = st.aspect < 1.2 ? Math.max(14.5, 8.3 / Math.max(st.aspect, 0.55)) : 8.4;
-    const h = (wideH + (nearH - wideH) * st.close) * (1 + (1 - st.intro) * 0.25);
-    tgt.lerpVectors(wide, near, st.close);
+    // wide fits the whole model, house to plinth. Portrait never zooms, so nothing is sliced
+    const wideH = Math.max(17.5, 14.6 / st.aspect), nearH = 8.6;
+    const close = st.close * (st.zoom ?? 1);
+    const h = (wideH + (nearH - wideH) * close) * (1 + (1 - st.intro) * 0.25);
+    tgt.lerpVectors(wide, near, close);
     const az = st.az + (1 - st.intro) * -0.5, d = 30;
     cam.position.set(tgt.x + Math.sin(az) * Math.cos(st.el) * d, tgt.y + Math.sin(st.el) * d, tgt.z + Math.cos(az) * Math.cos(st.el) * d);
     cam.lookAt(tgt);
     cam.top = h / 2; cam.bottom = -h / 2; cam.left = -h / 2 * st.aspect; cam.right = h / 2 * st.aspect;
     // slide the picture so the model sits beside the words
-    const sx = (st.shiftX || 0) * (1 + 0.15 * st.close), sy = (st.shiftY || 0) - (st.aspect < 1.2 ? 0.1 : 0.04) * st.close;
+    const sx = st.side ? Math.max(0, 0.5 - 7 / (wideH * st.aspect)) * (1 + 0.15 * close) : 0, sy = -0.03 * close;
     cam.left -= sx * h * st.aspect; cam.right -= sx * h * st.aspect; cam.top -= sy * h; cam.bottom -= sy * h;
     cam.updateProjectionMatrix();
     renderer.render(scene, cam);
