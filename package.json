@@ -1,0 +1,10 @@
+{
+  "name": "landscaping-quote-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Static site for a fictional driveway and patio builder in Bristol, with a scroll-built 3D driveway and a working estimator.",
+  "license": "MIT",
+  "author": "Smarak Kanjilal <smarakdev@gmail.com>",
+  "scripts": { "test": "node tests/estimate.test.js" }
+}
