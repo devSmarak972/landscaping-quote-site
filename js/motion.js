@@ -91,7 +91,8 @@ function start() {
       const canvas = $('.stage-canvas'), m = createScene(THREE, canvas);
       const size = () => {
         m.resize(canvas.clientWidth, canvas.clientHeight, Math.min(small ? 1.5 : 1.75, devicePixelRatio || 1));
-        m.st.side = innerWidth > 900; m.st.zoom = innerWidth > 900 ? 1 : 0;
+        const c = canvas.getBoundingClientRect(), s = $('.board').getBoundingClientRect();
+        m.st.free = innerWidth > 900 ? 1 - (s.right + 26 - c.left) / c.width : 1; // the sign stands clear of the model
       };
       size();
       new ResizeObserver(size).observe(canvas);
@@ -109,11 +110,18 @@ function start() {
 
     /* bonds: the same blocks walk from one bond to the next */
     const items = $$('.bond-list li');
-    const drawBonds = () => { bonds.draw(bp.p); const k = Math.round(bp.p); items.forEach((li, i) => li.classList.toggle('on', i === k)); };
+    const drawBonds = () => bonds.draw(bp.p);
     if (!small) {
-      const bt = gsap.timeline({ scrollTrigger: { trigger: '.bonds-pin', start: 'top top', end: '+=240%', pin: true, scrub: 0.5 }, defaults: { ease: 'none', onUpdate: drawBonds } });
-      bt.to(bp, { p: 0, duration: 0.2 });
-      [1, 2, 3].forEach(k => bt.to(bp, { p: k, duration: 1 }).to(bp, { p: k, duration: 0.4 }));
+      // scroll picks the bond, time lays it, so the floor always comes to rest finished
+      let want = 0;
+      ScrollTrigger.create({ trigger: '.bonds-pin', start: 'top top', end: '+=240%', pin: true, onUpdate: s => {
+        const k = Math.min(3, Math.floor(s.progress * 4));
+        if (k === want) return;
+        want = k;
+        items.forEach((li, i) => li.classList.toggle('on', i === k));
+        gsap.to(bp, { p: k, duration: 0.8, ease: 'power1.inOut', overwrite: true, onUpdate: drawBonds });
+      } });
+      items[0].classList.add('on');
       drawBonds();
     }
 
@@ -142,7 +150,7 @@ function start() {
   }
 
   function staff() { // the pointer on the staff reads the section you are in
-    const links = $$('.rail nav a'), targets = links.map(a => $(a.getAttribute('href'))), mark = $('.staff-mark'), first = $('.brand');
+    const links = $$('.rail nav a'), targets = links.map(a => $(a.getAttribute('href'))), mark = $('.staff-mark');
     const to = gsap.quickTo(mark, 'y', { duration: 0.5, ease: 'back.out(1.6)' });
     let now = -2;
     const read = () => {
@@ -150,7 +158,9 @@ function start() {
       if (k === now) return;
       now = k;
       links.forEach((a, i) => { a.classList.toggle('here', i === k); if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
-      const r = (k < 0 ? first : links[k]).getBoundingClientRect();
+      gsap.set(mark, { autoAlpha: k < 0 ? 0 : 1 });
+      if (k < 0) return;
+      const r = links[k].getBoundingClientRect();
       to(r.top + r.height / 2);
     };
     ScrollTrigger.create({ start: 0, end: 'max', onUpdate: read });

@@ -19,7 +19,7 @@ const gbp = n => '£' + n.toLocaleString('en-GB');
 
 /* ---------- choices ---------- */
 function radios(root, name, items) {
-  root.innerHTML = Object.entries(items).map(([k, v]) => `<label><input type="radio" name="${name}" value="${k}"${state[name] === k ? ' checked' : ''}><span>${name === 'material' ? '<canvas width="200" height="110" aria-hidden="true"></canvas><b>' + v.name + '</b>' : v.name}</span></label>`).join('');
+  root.innerHTML = Object.entries(items).map(([k, v]) => `<label><input type="radio" name="${name}" value="${k}"${state[name] === k ? ' checked' : ''}><span><canvas width="200" height="110" aria-hidden="true"></canvas><b>${v.name}</b></span></label>`).join('');
 }
 radios($('#materials'), 'material', MATERIALS);
 radios($('#bases'), 'base', BASES);
@@ -47,11 +47,40 @@ function drawUnit(c, u, size, s, k) {
   if (h > 5) { c.fillStyle = 'rgba(255,255,255,.16)'; c.fillRect(-w / 2 + j / 2, -h / 2 + j / 2, w - j, Math.max(0.8, h * 0.1)); c.fillStyle = 'rgba(30,10,20,.2)'; c.fillRect(-w / 2 + j / 2, h / 2 - j / 2 - Math.max(0.8, h * 0.1), w - j, Math.max(0.8, h * 0.1)); }
   c.restore();
 }
-document.querySelectorAll('#materials canvas').forEach((cv, i) => {
-  const k = Object.keys(MATERIALS)[i], m = MATERIALS[k], c = cv.getContext('2d'), s = m.size[0] > 0.5 ? 110 : 190;
-  c.fillStyle = k === 'gravel' ? '#9d8b70' : '#3b3036'; c.fillRect(0, 0, 200, 110);
-  unitsFor(k, m.bonds[0] === 'herringbone45' ? 'herringbone45' : 'stretcher', 200 / s + 0.1, 110 / s + 0.1).forEach(u => drawUnit(c, u, m.size, s, 1));
-});
+/* every choice is a drawn sample of the thing itself */
+function sample(c, name, k) {
+  const R = rng(9), W = 200, H = 110, rect = (f, x, y, w, h) => { c.fillStyle = f; c.fillRect(x, y, w, h); };
+  const bits = (cols, n, lo, hi) => { for (let i = 0; i < n; i++) { c.fillStyle = cols[R() * cols.length | 0]; c.beginPath(); c.ellipse(R() * W, R() * H, lo + R() * (hi - lo), (lo + R() * (hi - lo)) * 0.75, R() * 3, 0, 7); c.fill(); } };
+  const pave = (mat, bond) => {
+    const m = MATERIALS[mat], s = m.size[0] > 0.5 ? (name === 'bond' ? 60 : 110) : 190;
+    rect(m.bonds.length ? '#3b3036' : '#9d8b70', 0, 0, W, H);
+    unitsFor(mat, bond, W / s + 0.1, H / s + 0.1).forEach(u => drawUnit(c, u, m.size, s, 1));
+  };
+  if (name === 'material') pave(k, MATERIALS[k].bonds[0] === 'herringbone45' ? 'herringbone45' : 'stretcher');
+  else if (name === 'bond') pave(state.material, k);
+  else if (name === 'base') {
+    if (k === 'soil') { rect('#6d4733', 0, 0, W, H); bits(['#553524', '#7d5540', '#8a6148'], 160, 1, 5); for (let i = 0; i < 260; i++) { c.strokeStyle = ['#6c8846', '#86a05a', '#587338'][i % 3]; c.lineWidth = 2; const x = R() * W, y = 20 + R() * 34; c.beginPath(); c.moveTo(x, y + 12); c.lineTo(x + (R() - 0.5) * 9, y - 8); c.stroke(); } }
+    if (k === 'sound') { rect('#5d6367', 0, 0, W, H); bits(['#8b9196', '#a3a8ab', '#757b81', '#b98f7a', '#676e74'], 260, 4, 11); }
+    if (k === 'concrete') { rect('#b4b3ab', 0, 0, W, H); bits(['#a6a59d', '#c2c1b9', '#98978f'], 260, 0.6, 2.4); c.strokeStyle = '#56544e'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, 34); c.lineTo(46, 46); c.lineTo(78, 30); c.lineTo(120, 58); c.lineTo(200, 48); c.moveTo(78, 30); c.lineTo(92, 0); c.moveTo(120, 58); c.lineTo(104, 110); c.stroke(); }
+    if (k === 'clay') { rect('#8c5238', 0, 0, W, H); for (let i = 0; i < 26; i++) { c.fillStyle = ['#7a4530', '#a0644a', '#6d3b28'][i % 3]; c.globalAlpha = 0.7; c.beginPath(); c.ellipse(R() * W, R() * H, 14 + R() * 34, 4 + R() * 8, 0.1, 0, 7); c.fill(); } c.globalAlpha = 0.8; c.fillStyle = '#9fb9c4'; c.beginPath(); c.ellipse(128, 74, 44, 13, -0.06, 0, 7); c.fill(); c.globalAlpha = 1; }
+  } else if (name === 'drain') { // a cut through the edge of the drive
+    rect('#ccd7db', 0, 0, W, H); rect('#7c4733', 0, 52, W, H);
+    for (let x = 0; x < 110; x += 28) { rect('#9c4a38', x, 46 + x * 0.03, 26, 14); }
+    c.strokeStyle = c.fillStyle = '#2f83ad'; c.lineWidth = 5; c.lineCap = 'round';
+    const flow = pts => { c.beginPath(); pts.forEach((q, i) => c[i ? 'lineTo' : 'moveTo'](...q)); c.stroke(); };
+    if (k === 'border') { rect('#4a2d1f', 114, 54, 86, 30); for (let i = 0; i < 40; i++) { c.strokeStyle = ['#6c8846', '#8a6cc0', '#586f3d'][i % 3]; c.lineWidth = 3; const x = 120 + R() * 76; c.beginPath(); c.moveTo(x, 56); c.lineTo(x + (R() - 0.5) * 14, 22 + R() * 14); c.stroke(); } c.strokeStyle = '#2f83ad'; c.lineWidth = 5; flow([[8, 42], [112, 46], [130, 62], [150, 84]]); }
+    if (k === 'soakaway') { rect('#4e565b', 124, 66, 62, 40); for (let y = 70; y < 104; y += 12) for (let x = 128; x < 182; x += 12) rect('#97a1a6', x, y, 8, 8); flow([[8, 42], [112, 46], [120, 56], [138, 78]]); }
+    if (k === 'road') { rect('#c3c7c9', 114, 48, 16, 34); rect('#ccd7db', 130, 48, 70, 18); rect('#4d5257', 130, 64, 70, 20); flow([[8, 42], [112, 45], [134, 48], [142, 60], [186, 60]]); }
+  } else { // place: plan of house, drive and road or lawn
+    rect('#86996a', 0, 0, W, H); rect('#59616b', 0, name === 'place' && k === 'front' ? 92 : 200, W, 18);
+    const hy = k === 'front' ? 6 : 58;
+    rect('#6b5861', 52, hy, 100, 44); rect('#7d6a73', 52, hy, 100, 22);
+    if (k === 'front') { rect('#9c4a38', 100, 50, 44, 42); rect('#e9eef0', 110, 56, 24, 32); rect('#2b343b', 113, 63, 18, 7); rect('#2b343b', 113, 78, 18, 5); }
+    else { rect('#c9ab82', 62, 12, 80, 46); c.strokeStyle = '#8a7456'; c.lineWidth = 1.5; for (let x = 82; x < 142; x += 20) { c.beginPath(); c.moveTo(x, 12); c.lineTo(x, 58); c.stroke(); } for (let y = 27; y < 58; y += 15) { c.beginPath(); c.moveTo(62, y); c.lineTo(142, y); c.stroke(); } }
+  }
+}
+function samples(name) { form.querySelectorAll(`input[name="${name}"]`).forEach(i => sample(i.parentElement.querySelector('canvas').getContext('2d'), name, i.value)); }
+['place', 'material', 'bond', 'base', 'drain'].forEach(samples);
 
 /* ---------- drawing sheet ---------- */
 let units = [], born = [], S = 60, raf = 0, live = reduce;
@@ -162,7 +191,7 @@ function count(low, high) {
     const t = reduce ? 1 : Math.min(1, Math.max(0, (now - t0) / 450)), e = 1 - (1 - t) ** 3;
     shown.low = Math.round(from.low + (low - from.low) * e); shown.high = Math.round(from.high + (high - from.high) * e);
     $('#o-low').textContent = gbp(shown.low); $('#o-high').textContent = gbp(shown.high);
-    $('#o-tag').textContent = `${gbp(shown.low)} to ${gbp(shown.high)} with VAT`;
+    $('#o-tag').textContent = `${gbp(shown.low)} to ${gbp(shown.high)} including VAT at 20%`;
     if (t < 1) tick = requestAnimationFrame(step);
   })(t0);
 }
@@ -198,6 +227,7 @@ form.addEventListener('change', e => {
     if (MATERIALS[value].bonds.length) radios($('#bond-opts'), 'bond', bondItems());
   }
   if (name === 'material' || name === 'bond') { reset(); mark(true); }
+  if (name === 'material') samples('bond');
   gates(); overlay(); quote();
 });
 document.querySelectorAll('[data-shape]').forEach(b => b.addEventListener('click', () => {

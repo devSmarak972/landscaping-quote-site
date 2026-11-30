@@ -169,9 +169,9 @@ export function plantsArt(cv) {
   let g, W, H, list = []; const base = () => H - 34;
   function layout() {
     g = fitCanvas(cv); W = cv.clientWidth; H = cv.clientHeight;
-    const R = rng(14), n = Math.max(7, Math.round(W / 92)); list = [];
+    const R = rng(14), inset = Math.min(110, W * 0.09), n = Math.max(7, Math.round(W / 92)); list = [];
     for (let i = 0; i < n; i++) {
-      const kind = [0, 1, 2, 3][Math.min(3, Math.floor(i / n * 4))], x = (i + 0.5 + (R() - 0.5) * 0.3) / n * W, u = H / 420 * (0.86 + R() * 0.3), stems = [];
+      const kind = [0, 1, 2, 3][Math.min(3, Math.floor(i / n * 4))], x = inset + (i + 0.5 + (R() - 0.5) * 0.3) / n * (W - inset * 2), u = H / 420 * (0.86 + R() * 0.3), stems = [];
       const m = [34, 60, 30, 13][kind];
       for (let s = 0; s < m; s++) stems.push({ l: (R() - 0.5) * 2, h: 0.7 + R() * 0.35, w: R() * 6, c: R() });
       list.push({ kind, x, u, stems, d: R() * 0.18 + i / n * 0.28 });

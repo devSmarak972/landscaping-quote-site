@@ -58,14 +58,14 @@ button, input, textarea { font: inherit; color: inherit; }
 
 /* site board on two pegs */
 .board { display: none; }
-.motion .board { display: block; position: absolute; left: var(--gutter); top: 13%; bottom: calc(var(--base) - 6px); width: min(34%, 440px); visibility: hidden; }
+.motion .board { display: block; position: absolute; left: var(--gutter); top: 13%; bottom: calc(var(--base) - 6px); width: min(34%, 390px); visibility: hidden; }
 .pegs { display: none; }
-.motion .pegs { display: block; position: absolute; visibility: hidden; left: var(--gutter); top: 13%; bottom: var(--base); width: min(34%, 440px); }
+.motion .pegs { display: block; position: absolute; visibility: hidden; left: var(--gutter); top: 13%; bottom: var(--base); width: min(34%, 390px); }
 .pegs::before, .pegs::after { content: ''; position: absolute; top: -22px; bottom: 0; width: 26px; background: linear-gradient(90deg, #a5793f, #c9995a 35%, #b5864a 70%, #8d6431); clip-path: polygon(0 10px, 50% 0, 100% 10px, 100% 100%, 0 100%); }
 .pegs::before { left: 34px; } .pegs::after { right: 34px; }
-.motion .build { position: relative; z-index: 1; min-height: 262px; padding: 24px 28px 28px;
+.motion .build { position: relative; z-index: 1; padding: 24px 26px 24px;
   background: radial-gradient(circle at 47px 13px, #55595c 0 6px, transparent 7px), radial-gradient(circle at calc(100% - 47px) 13px, #55595c 0 6px, transparent 7px),
-    repeating-linear-gradient(1.2deg, rgba(120, 80, 30, .12) 0 2px, transparent 2px 13px, rgba(120, 80, 30, .08) 13px 14px, transparent 14px 27px), #dcb47a;
+    linear-gradient(rgba(120, 80, 30, .16), transparent 22%, transparent 82%, rgba(120, 80, 30, .14)), #dcb47a;
   border-bottom: 8px solid #a5793f; }
 .motion .build li { display: none; } .motion .build li.on { display: block; }
 .build h2 { font-size: clamp(2.2rem, 4.4vw, 4rem); margin: 12px 0 10px; }
@@ -120,7 +120,9 @@ fieldset legend { font-weight: 700; font-size: 1.125rem; padding: 0; margin-bott
 .opts label:hover span { transform: translateY(-2px); }
 .opts input:checked + span { background: var(--slate); color: #fff; }
 .opts input:focus-visible + span { outline: 3px solid var(--hv); outline-offset: 3px; }
-.opts-swatch { display: grid; grid-template-columns: repeat(3, 1fr); }
+.opts-swatch { display: grid; grid-template-columns: repeat(4, 1fr); }
+#materials, #drains, .choices fieldset:first-child .opts { grid-template-columns: repeat(3, 1fr); }
+.opts-swatch canvas { height: 58px !important; object-fit: cover; }
 .opts-swatch span { flex-direction: column; align-items: stretch; padding: 0; height: 100%; overflow: hidden; }
 .opts-swatch canvas { width: 100%; height: 74px; }
 .opts-swatch b { padding: 9px 10px 11px; font-weight: 600; line-height: 1.15; }
@@ -183,12 +185,11 @@ fieldset legend { font-weight: 700; font-size: 1.125rem; padding: 0; margin-bott
 
 /* ---------- week: the model on five days ---------- */
 .week { padding-top: 30px; }
-.days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; margin: 18px calc(var(--gutter) * -.5) 0; }
-.day-pic { position: relative; margin: 0 -12% 10px; } .day-pic img { width: 100%; height: auto; max-width: none; }
-.day-now { position: absolute; inset: 0; background: var(--page); }
-.days li { border-bottom: 10px solid var(--brick); padding-bottom: 18px; }
+.days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px 24px; margin: 24px 0 0; }
+.day-pic { position: relative; margin: 0 0 14px; background: var(--sky); overflow: hidden; } .day-pic img { width: 100%; height: auto; max-width: none; }
+.day-now { position: absolute; inset: 0; background: var(--sky); }
 .days p { margin-top: 6px; font-size: 1.0625rem; }
-.week-foot { margin-top: 24px; max-width: none; }
+.days .week-foot { align-self: center; } .days .week-foot p { font-size: 1.25rem; }
 
 /* ---------- rates ---------- */
 .rates { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.6fr); gap: 30px clamp(30px, 5vw, 80px); align-items: center; padding-top: 30px; }
@@ -247,6 +248,7 @@ html:not(.js) .layers { background: #6d4733; } html:not(.js) .layers li { height
   .staff-mark { position: absolute; right: -2px; top: -15px; width: 52px; height: 30px; background: var(--hv); border: 3px solid var(--slate); clip-path: polygon(0 50%, 34% 0, 100% 0, 100% 100%, 34% 100%); }
 }
 @media (max-width: 1179px) { .stage-still { right: 0; } .hero-pin { --base: 184px; } .course { padding-bottom: 94px; } }
+@media (min-width: 901px) { .result-range, .result-range + p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .result dl { margin: 0; } }
 @media (max-width: 900px) {
   .sheet, .rule, .rates, .faq, .plants-copy { grid-template-columns: minmax(0, 1fr); }
   .result { grid-template-columns: minmax(0, 1fr); margin-left: calc(var(--gutter) * -1); margin-right: calc(var(--gutter) * -1); padding: 26px var(--gutter); }
@@ -260,7 +262,7 @@ html:not(.js) .layers { background: #6d4733; } html:not(.js) .layers li { height
   .hero-intro .btn { display: none; }
   .motion .board { left: 16px; right: 16px; width: auto; top: 76px; bottom: auto; }
   .motion .pegs { left: 16px; right: 16px; width: auto; top: 76px; } .pegs::before, .pegs::after { top: -10px; }
-  .motion .build { min-height: 190px; padding: 24px 18px 14px; }
+  .motion .build { padding: 24px 18px 14px; }
   .build h2 { margin: 4px 0 4px; } .build p { font-size: 1.0625rem; }
   .course { grid-template-columns: repeat(4, 1fr); padding: 12px 16px 88px; border-top-width: 6px; }
   html:not(.motion) .hero-pin { padding-top: 270px; } html:not(.motion) .stage { height: 84vw; } html:not(.motion) .stage-still { width: 100%; height: 100%; }
@@ -271,11 +273,11 @@ html:not(.js) .layers { background: #6d4733; } html:not(.js) .layers li { height
   .layers li, .layers li:nth-child(even) { justify-content: center; }
   .l-block { height: 320px; } .l-grit { height: 270px; } .l-stone { height: 480px; } .l-earth { height: 430px; }
   .layers h3 { font-size: 1.6rem; }
-  .days { grid-template-columns: minmax(0, 1fr); margin: 14px 0 0; gap: 26px; } .day-pic { margin: 0 4%; }
+  .days { grid-template-columns: minmax(0, 1fr); margin: 14px 0 0; gap: 26px; }
   .plant-list { grid-template-columns: 1fr 1fr; }
   .foot .btn { display: none; } .foot-word { aspect-ratio: 1400 / 250; }
 }
-@media (max-width: 460px) { .opts-swatch { grid-template-columns: 1fr 1fr; } .result dl { gap: 12px 16px; } .plant-list { gap: 18px 14px; } .plant-list h3 { font-size: 1.4rem; } }
+@media (max-width: 460px) { .opts-swatch, #materials, #drains, .choices fieldset:first-child .opts { grid-template-columns: 1fr 1fr; } .result dl { gap: 12px 16px; } .plant-list { gap: 18px 14px; } .plant-list h3 { font-size: 1.4rem; } }
 @media (max-width: 900px) and (max-height: 720px) {
   .hero-pin { min-height: 0; --base: 200px; } .stage { top: 236px; } .course { padding: 6px 16px 82px; }
   .hero-intro { top: 58px; } .hero-intro h1 { font-size: 2.2rem; } .hero-intro p { margin-top: 8px; font-size: 1.0625rem; }

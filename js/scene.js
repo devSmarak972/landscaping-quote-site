@@ -360,7 +360,7 @@ export function createScene(THREE, canvas) {
   const pal = [0xb06750, 0x93534a, 0xc17c63, 0x7d5053, 0xb9705a, 0xa05f51, 0x755259].map(c => new THREE.Color(c));
   units.forEach((u, i) => blocks.setColorAt(i, pal[R() * pal.length | 0].clone().offsetHSL(0, 0, (R() - 0.5) * 0.04)));
   scene.add(blocks);
-  units.forEach(u => { u.spin = (R() - 0.5) * 3; u.h = 1.6 + R() * 1.6; });
+  units.forEach(u => { u.spin = (R() - 0.5) * 3; u.h = 0.6 + R() * 0.5; });
 
   /* kerbs: left side, house end, road end */
   const kerbs = [];
@@ -433,7 +433,7 @@ export function createScene(THREE, canvas) {
   const o3 = new THREE.Object3D(), dryC = new THREE.Color(0xffffff), wetC = new THREE.Color(0xb3a9b4);
   const lawnOld = new THREE.Color(0xd9c79a), lawnNew = new THREE.Color(0xd8ecc8);
   let last = -1;
-  const st = { p: 0, intro: 1, wet: 0, aspect: 1, lift: 0 };
+  const st = { p: 0, intro: 1, wet: 0, aspect: 1, free: 1 };
   const [sDig, sStone, sSand, sLines, sBlocks, sKerb, sPlant, sRain] = STAGES;
   const digFront = p => Z0 - 0.6 + span(p, sDig + 0.015, sStone - 0.02) * (Z1 - Z0 + 1.4);
   const away = t => 14 * t * t * t; // machines are lifted out of the model
@@ -457,7 +457,7 @@ export function createScene(THREE, canvas) {
 
     ps.forEach((s, i) => {
       const t = span(p, sStone + (s.z - Z0) / (Z1 - Z0) * 0.065 + s.j * 0.1, sStone + 0.03 + (s.z - Z0) / (Z1 - Z0) * 0.065 + s.j * 0.1);
-      o3.position.set(s.x, STONE + 0.04 + (1 - t * t) * 4, s.z); o3.rotation.set(s.r + t * 5, s.r, t * 3);
+      o3.position.set(s.x, STONE + 0.04 + (1 - t * t) * 0.55, s.z); o3.rotation.set(s.r + t * 5, s.r, t * 3);
       o3.scale.setScalar(t <= 0 || p > sSand ? 0 : s.s * (s.z < ff ? 0.001 : 1)); o3.updateMatrix(); pour.setMatrixAt(i, o3.matrix);
     });
     pour.instanceMatrix.needsUpdate = true; pour.visible = p > sStone && p < sSand;
@@ -518,11 +518,11 @@ export function createScene(THREE, canvas) {
     // camera: a slow swing round, close for the herringbone, low for the section
     const az = 0.62 + smooth(span(p, 0, 0.45)) * 0.16 + smooth(span(p, 0.6, 0.8)) * -0.08 + smooth(span(p, sRain, 1)) * 0.17;
     const el = 0.56 - smooth(span(p, sRain, 1)) * 0.11 + smooth(span(p, sLines, sBlocks + 0.05)) * 0.12 * (1 - smooth(span(p, sKerb, sPlant)));
-    const close = smooth(span(p, sDig - 0.02, sDig + 0.06)) * 0.45 + smooth(span(p, sLines, sBlocks + 0.04)) * 0.45 - smooth(span(p, sKerb, sPlant + 0.02)) * 0.6 + smooth(span(p, sRain, sRain + 0.05)) * 0.62 - smooth(span(p, 0.965, 1)) * 0.5;
-    st.close = close; st.az = az; st.el = el;
+    st.az = az; st.el = el;
   }
 
-  const tgt = new THREE.Vector3(), wide = new THREE.Vector3(-0.6, 2.75, 0.5), near = new THREE.Vector3(2.1, 0.5, 1.6);
+  // corners of the plinth, the roof ends and the chimney
+  const HULL = [[WX, BASE_Y, EZ], [X1, BASE_Y, EZ], [X1, BASE_Y, BZ], [WX, -0.1, EZ], [X1, 0, BZ], [HX1 + 0.35, RIDGE + 0.2, (HB + HF) / 2], [WX - 0.1, RIDGE + 0.2, (HB + HF) / 2], [HX1 + 0.35, EAVES, HB - 0.3], [WX, EAVES, HB], [HX0 - 0.6, 8.75, -3.85], [HX0 + 0.6, 8.75, -3.85]];
   function frame(time) {
     if (st.p !== last || st.intro < 1) renderer.shadowMap.needsUpdate = true;
     if (st.p !== last) { build(st.p); last = st.p; }
@@ -545,18 +545,19 @@ export function createScene(THREE, canvas) {
       spl.forEach((s, i) => { const f = (t * 1.6 + s.o) % 1; o3.position.set(s.x, 0.02, s.z); o3.rotation.set(-Math.PI / 2, 0, 0); o3.scale.setScalar(f * 0.12 * (1 - f) * 3.4 * st.wet); o3.updateMatrix(); splash.setMatrixAt(i, o3.matrix); });
       splash.instanceMatrix.needsUpdate = true;
     }
-    // wide fits the whole model, house to plinth. Portrait never zooms, so nothing is sliced
-    const wideH = Math.max(17.5, 14.6 / st.aspect), nearH = 8.6;
-    const close = st.close * (st.zoom ?? 1);
-    const h = (wideH + (nearH - wideH) * close) * (1 + (1 - st.intro) * 0.25);
-    tgt.lerpVectors(wide, near, close);
-    const az = st.az + (1 - st.intro) * -0.5, d = 30;
-    cam.position.set(tgt.x + Math.sin(az) * Math.cos(st.el) * d, tgt.y + Math.sin(st.el) * d, tgt.z + Math.cos(az) * Math.cos(st.el) * d);
-    cam.lookAt(tgt);
-    cam.top = h / 2; cam.bottom = -h / 2; cam.left = -h / 2 * st.aspect; cam.right = h / 2 * st.aspect;
-    // slide the picture so the model sits beside the words
-    const sx = st.side ? Math.max(0, 0.5 - 7 / (wideH * st.aspect)) * (1 + 0.15 * close) : 0, sy = -0.03 * close;
-    cam.left -= sx * h * st.aspect; cam.right -= sx * h * st.aspect; cam.top -= sy * h; cam.bottom -= sy * h;
+    // fit the whole model, from any angle, into the part of the stage the sign leaves free
+    const az = st.az + (1 - st.intro) * -0.5, rx = Math.cos(az), rz = -Math.sin(az), uy = Math.cos(st.el), uh = -Math.sin(st.el);
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (const [x, y, z] of HULL) {
+      const px = x * rx + z * rz, py = y * uy + (x * Math.sin(az) + z * Math.cos(az)) * uh;
+      x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+    }
+    let h = Math.max((y1 - y0) * 1.07, (x1 - x0) / (st.free * 0.96 * st.aspect)) * (1 + (1 - st.intro) * 0.2);
+    if (st.crop) { h = st.crop; x0 = 1 - h * st.aspect / 2; x1 = 1 + h * st.aspect / 2; y0 = -1 - h / 2; y1 = -1 + h / 2; } // day pictures: the drive only
+    const d = 30, w = h * st.aspect, mx = (y0 + y1) / 2, right = st.crop ? x1 : x1 + w * st.free * 0.02 + (w * st.free * 0.96 - (x1 - x0)) / 2;
+    cam.position.set(Math.sin(az) * Math.cos(st.el) * d, Math.sin(st.el) * d, Math.cos(az) * Math.cos(st.el) * d);
+    cam.lookAt(0, 0, 0);
+    cam.top = mx + h / 2; cam.bottom = mx - h / 2; cam.right = right; cam.left = right - w;
     cam.updateProjectionMatrix();
     renderer.render(scene, cam);
   }
