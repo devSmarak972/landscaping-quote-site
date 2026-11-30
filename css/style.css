@@ -64,7 +64,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .clouds i:nth-child(1) { width: 250px; left: 33%; top: 21%; } .clouds i:nth-child(2) { width: 180px; left: 87%; top: 30%; height: 40px; } .clouds i:nth-child(3) { width: 200px; left: 4%; top: 70%; height: 44px; opacity: .4; }
 html:not(.motion) .clouds { display: none; }
 .hero-wet { position: absolute; inset: 0; background: #6d8b9b; opacity: 0; }
-.stage { position: absolute; inset: 0; }
+.stage { position: absolute; inset: 72px 0 0; }
 .stage-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .stage-still { position: absolute; right: 0; bottom: 4%; width: min(57%, 1100px); height: 84%; object-fit: contain; object-position: 100% 60%; }
 .stage.live .stage-still { visibility: hidden; }
@@ -78,7 +78,7 @@ html:not(.motion) .clouds { display: none; }
 .motion .build li { position: absolute; left: 0; top: clamp(104px, 15vh, 180px); visibility: hidden; width: 100%; background: var(--cloud); padding: clamp(14px, 2vw, 28px); }
 .motion .build li.on { visibility: visible; }
 .motion .build h2 { font-size: clamp(2.6rem, 4.6vw, 5.4rem); margin-bottom: 14px; }
-html:not(.motion) .stage { bottom: auto; height: 100vh; }
+html:not(.motion) .stage { bottom: auto; height: calc(100vh - 72px); }
 .motion .build p { font-size: clamp(1.0625rem, 1.35vw, 1.3rem); max-width: 34ch; }
 .motion .course { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 22px; height: 20px; display: grid; grid-template-columns: 1fr 2fr 1fr 2fr 1fr 2fr 1fr 2fr; gap: 4px; }
 .course i { background: rgba(255, 255, 255, .6); overflow: hidden; border-radius: 2px; }
@@ -96,6 +96,10 @@ html:not(.motion) .stage { bottom: auto; height: 100vh; }
 .bonds { padding: 0; background: #4b2733; color: #fff; }
 .bonds-pin { position: relative; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding: 100px var(--gutter) 60px; overflow: hidden; }
 .bonds-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bonds-still { position: absolute; left: 47%; top: 0; width: 53%; height: 100%; }
+.js .bonds-still { display: none; }
+html:not(.js) :is(.plants-canvas, .core-stick, .foot-word) { display: none; }
+html:not(.js) .core-wrap { grid-template-columns: 1fr; }
 .bonds-copy { position: relative; width: min(40%, 540px); }
 .bonds h2 { font-size: clamp(1.9rem, 3.6vw, 3.6rem); margin-bottom: 34px; }
 .bond-list li { padding: 14px 0; border-top: 1px solid rgba(255,255,255,.28); }
@@ -118,8 +122,7 @@ html:not(.motion) .stage { bottom: auto; height: 100vh; }
 .handle:hover::before { transform: scale(1.3); } .handle.held { cursor: grabbing; } .handle.held::before { transform: scale(.8); background: var(--string); }
 .plan-price { max-width: none; padding: 12px 16px; background: var(--damson); color: #fff; font: 400 clamp(1rem, 1.6vw, 1.4rem)/1.1 var(--display); font-variant-numeric: tabular-nums; }
 .plan-nojs { position: absolute; inset: 20px; }
-.js .plan-price { max-width: none; padding: 12px 16px; background: var(--damson); color: #fff; font: 400 clamp(1rem, 1.6vw, 1.4rem)/1.1 var(--display); font-variant-numeric: tabular-nums; }
-.plan-nojs { display: none; }
+.js .plan-nojs { display: none; }
 html:not(.js) .sheet > :not(.plan-col), html:not(.js) .plan-tools, html:not(.js) .plan-foot, html:not(.js) .plan-price, html:not(.js) .hint { display: none; }
 .plan-tools, .plan-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .plan-tools { margin-bottom: 12px; } .plan-foot { margin-top: 12px; }
@@ -258,7 +261,7 @@ html:not(.motion) .core-read { display: none; }
   .hero-intro p { margin: 14px 0 18px; }
   .stage-still { width: 100%; height: 56%; bottom: 30px; }
   html:not(.motion) .hero-pin { display: flex; flex-direction: column; }
-  html:not(.motion) .stage { order: 1; position: relative; height: 88vw; margin-top: 24px; }
+  html:not(.motion) .stage { order: 1; position: relative; inset: 0; height: 88vw; margin-top: 24px; }
   html:not(.motion) .stage-still { height: 100%; bottom: 0; }
   html:not(.motion) .build { order: 2; margin-top: 30px; }
   .motion .build { left: var(--gutter); right: var(--gutter); width: auto; }
@@ -268,6 +271,8 @@ html:not(.motion) .core-read { display: none; }
   .clouds i:nth-child(1) { left: -10%; top: 46%; }
   .bonds-pin { align-items: flex-start; padding-top: 88px; }
   .bonds-copy { width: 100%; }
+  html:not(.js) .bonds-pin { padding-bottom: 440px; }
+  .bonds-still { left: 0; top: auto; bottom: 0; width: 100%; height: 400px; }
   .motion .bonds-pin { height: 100svh; }
   .motion .bond-list { position: relative; }
   .motion .bond-list li { position: absolute; inset: 0 0 auto; border: 0; opacity: 0; visibility: hidden; }
