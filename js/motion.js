@@ -26,9 +26,35 @@ $$('.tapes li').forEach(li => {
 /* three.js is one download, shared by the opening, the week and the planting bed */
 let three;
 const getThree = () => (three ||= import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'));
+const hasGL = () => { // asks before three.js does, so a missing GPU is not an error
+  try { const g = document.createElement('canvas').getContext('webgl2'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return !!g; } catch { return false; }
+};
+/* Runs a 3D scene in a box and falls back to its stills. build() gives { tick, redraw }. Retries up to 3 times when WebGL is missing or lost. */
+function scene3d(box, build, still) {
+  let tries = 0, now = null, timer;
+  const down = () => { box.classList.remove('live'); still(); clearTimeout(timer); if (tries < 3) timer = setTimeout(start3d, 2500 * ++tries); };
+  async function start3d() {
+    if (now) { gsap.ticker.remove(now.run); now = null; }
+    if (!hasGL()) return down();
+    try {
+      const THREE = await getThree(), old = $('canvas', box), canvas = old.cloneNode();
+      old.replaceWith(canvas);
+      let s = null;
+      const mine = now = { ok: true, run: t => { if (mine.ok && s) s.tick(t); } };
+      canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (now === mine && mine.ok) { mine.ok = false; down(); } });
+      canvas.addEventListener('webglcontextrestored', () => { if (now !== mine || !s) return; clearTimeout(timer); mine.ok = true; box.classList.add('live'); s.redraw(); });
+      box.classList.add('live'); // shown first, so it has a size to measure
+      s = await build(THREE, canvas);
+      gsap.ticker.add(mine.run);
+    } catch { down(); }
+  }
+  start3d();
+}
 /* the week without WebGL: the same days as still renders */
 const dayItems = $$('.days li');
-let setDay = k => { dayItems.forEach((li, i) => { li.classList.toggle('on', i === k); li.classList.toggle('done', i < k); $('button', li).setAttribute('aria-pressed', String(i === k)); }); $('.week-img').src = `img/day-${k + 1}.webp`; };
+let day = 4;
+const dayStill = () => { $('.week-img').src = `img/day-${day + 1}.webp`; };
+let setDay = k => { dayItems.forEach((li, i) => { li.classList.toggle('on', i === k); li.classList.toggle('done', i < k); $('button', li).setAttribute('aria-pressed', String(i === k)); }); day = k; if (!$('.week-stage').classList.contains('live')) dayStill(); };
 dayItems.forEach((li, k) => $('button', li).addEventListener('click', () => pickDay(k)));
 let pickDay = k => setDay(k);
 
@@ -75,14 +101,16 @@ function start() {
   }
 
   /* ---------- hero ---------- */
-  async function hero() {
+  function hero() {
     const st = { p: 0 }, lis = $$('.build li'), cells = $$('.course li');
-    let now = -2, model = null, seen = true;
+    let now = -2, model = null, seen = true, first = true;
+    const stage = $('.stage'), stepStill = () => { $('.stage-still').src = `img/step-${Math.max(0, now + 1)}${small ? '-s' : ''}.webp`; };
     const show = k => {
       if (k === now) return;
       now = k;
       lis.forEach((li, i) => li.classList.toggle('on', i === Math.max(0, k)));
       specArt($('.spec'), Math.max(0, k));
+      if (!stage.classList.contains('live')) stepStill();
       cells.forEach((c, i) => { c.classList.toggle('laid', i <= k); c.classList.toggle('now', i === k); if (i === k) $('button', c).setAttribute('aria-current', 'step'); else $('button', c).removeAttribute('aria-current'); });
       gsap.set('.board, .pegs', { visibility: k < 0 ? 'hidden' : 'visible' });
       gsap.set('.hero-intro', { visibility: k < 0 ? 'visible' : 'hidden' });
@@ -90,16 +118,16 @@ function start() {
     const apply = () => {
       let k = -1; STAGES.forEach((s, i) => { if (st.p >= s - 0.015) k = i; });
       show(k);
-      if (model) { model.st.p = st.p; gsap.set('.hero-wet', { opacity: model.st.wet * 0.7 }); }
+      if (model) model.st.p = st.p;
+      gsap.set('.hero-wet', { opacity: stage.classList.contains('live') && model ? model.st.wet * 0.7 : k === 7 ? 0.6 : 0 });
     };
     const tl = gsap.timeline({ scrollTrigger: { trigger: '.hero-pin', start: 'top top', end: small ? '+=520%' : '+=620%', pin: true, scrub: 0.5 } });
     tl.to(st, { p: 1, duration: 1, ease: 'none', onUpdate: apply });
     apply();
     $$('.course button').forEach((b, i) => b.addEventListener('click', () => { const t = tl.scrollTrigger, next = STAGES[i + 1] || 0.97; lenis.scrollTo(t.start + (t.end - t.start) * (STAGES[i] * 0.4 + next * 0.6), { duration: 1.2 }); }));
     ScrollTrigger.create({ trigger: '.hero', start: 'top bottom', end: 'bottom top', onToggle: s => { seen = s.isActive; } });
-    try {
-      const THREE = await getThree();
-      const canvas = $('.stage-canvas'), m = createScene(THREE, canvas);
+    scene3d(stage, (THREE, canvas) => {
+      const m = createScene(THREE, canvas);
       const size = () => {
         m.resize(canvas.clientWidth, canvas.clientHeight, Math.min(small ? 1.5 : 1.75, devicePixelRatio || 1));
         const c = canvas.getBoundingClientRect(), s = $('.board').getBoundingClientRect();
@@ -107,14 +135,17 @@ function start() {
       };
       size();
       new ResizeObserver(size).observe(canvas);
-      model = m; m.st.intro = 0; apply(); m.frame(0);
-      $('.stage').classList.add('live');
-      gsap.to(m.st, { intro: 1, duration: 2.4, ease: 'power3.out' });
-      m.house.children.forEach((o, i) => { const y = o.position.y; gsap.from(o.position, { y: y + 5 + (i % 5) * 0.8, duration: 0.75, delay: 0.1 + i * 0.011, ease: 'bounce.out' }); gsap.from(o.scale, { x: 0.001, y: 0.001, z: 0.001, duration: 0.3, delay: 0.1 + i * 0.011, ease: 'power2.out' }); });
-      gsap.from(m.plot.scale, { x: 0.3, z: 0.3, duration: 0.8, ease: 'back.out(1.4)' });
-      gsap.ticker.add(t => { if (seen) m.frame(t); });
-    } catch (err) { console.warn('3D model unavailable, showing the still.', err.message); }
+      model = m;
+      if (first) {
+        first = false; m.st.intro = 0; apply(); m.frame(0);
+        gsap.to(m.st, { intro: 1, duration: 2.4, ease: 'power3.out' });
+        m.house.children.forEach((o, i) => { const y = o.position.y; gsap.from(o.position, { y: y + 5 + (i % 5) * 0.8, duration: 0.75, delay: 0.1 + i * 0.011, ease: 'bounce.out' }); gsap.from(o.scale, { x: 0.001, y: 0.001, z: 0.001, duration: 0.3, delay: 0.1 + i * 0.011, ease: 'power2.out' }); });
+        gsap.from(m.plot.scale, { x: 0.3, z: 0.3, duration: 0.8, ease: 'back.out(1.4)' });
+      } else apply();
+      return { tick: t => { if (seen) m.frame(t); }, redraw: () => m.redraw() };
+    }, stepStill);
   }
+
 
   function rest() {
 
@@ -154,9 +185,9 @@ function start() {
   }
 
   /* one drive, one camera: scroll or a press picks the day, the work moves to the end of that day and stops there */
-  async function week() {
+  function week() {
     const ENDS = [0.156, 0.272, 0.56, 0.742, 0.845], st = { p: 0 };
-    let now = -1, model = null, seen = false;
+    let now = -1, seen = false;
     const go = k => {
       if (k === now) return;
       now = k; setDay(k);
@@ -166,26 +197,26 @@ function start() {
     ScrollTrigger.create({ trigger: '.week', start: 'top bottom', end: 'bottom top', onToggle: s => { seen = s.isActive; } });
     pickDay = k => lenis.scrollTo(trig.start + (trig.end - trig.start) * (k + 0.5) / 5, { duration: 0.8 });
     go(0);
-    const THREE = await getThree().catch(() => null);
-    if (!THREE) return;
-    const canvas = $('.week-stage canvas'), m = createScene(THREE, canvas);
-    m.st.crop = 6.3; m.st.fix = [0.68, 0.58];
-    const size = () => m.resize(canvas.clientWidth, canvas.clientHeight, Math.min(1.5, devicePixelRatio || 1));
-    $('.week-stage').classList.add('live'); // shown first, so it has a size to measure
-    let drawn = -1;
-    size(); new ResizeObserver(() => { size(); drawn = -1; }).observe(canvas);
-    model = m; m.st.p = st.p; m.frame(0);
-    gsap.ticker.add(t => { if (!seen || st.p === drawn) return; drawn = model.st.p = st.p; model.frame(t); });
+    scene3d($('.week-stage'), (THREE, canvas) => {
+      const m = createScene(THREE, canvas);
+      let drawn = -1;
+      m.st.crop = 6.3; m.st.fix = [0.68, 0.58];
+      const size = () => { m.resize(canvas.clientWidth, canvas.clientHeight, Math.min(1.5, devicePixelRatio || 1)); drawn = -1; };
+      size(); new ResizeObserver(size).observe(canvas);
+      m.st.p = st.p; m.frame(0);
+      return { tick: t => { if (!seen || st.p === drawn) return; drawn = m.st.p = st.p; m.frame(t); }, redraw: () => { m.redraw(); drawn = -1; } };
+    }, dayStill);
   }
 
-  async function bed() {
-    const THREE = await getThree().catch(() => null);
-    if (!THREE) return;
-    const { createBed } = await import('./planting.js'), canvas = $('.bed canvas'), b = createBed(THREE, canvas);
-    const size = () => b.resize(canvas.clientWidth, canvas.clientHeight, Math.min(1.5, devicePixelRatio || 1));
-    $('.bed').classList.add('live');
-    size(); b.frame(0, 0); new ResizeObserver(() => { size(); b.frame(0, 0); }).observe(canvas);
-    live('.plants', t => b.frame(t, push));
+  function bed() {
+    let seen = false;
+    ScrollTrigger.create({ trigger: '.plants', start: 'top bottom', end: 'bottom top', onToggle: s => { seen = s.isActive; } });
+    scene3d($('.bed'), async (THREE, canvas) => {
+      const { createBed } = await import('./planting.js'), b = createBed(THREE, canvas);
+      const size = () => { b.resize(canvas.clientWidth, canvas.clientHeight, Math.min(1.5, devicePixelRatio || 1)); b.frame(0, 0); };
+      size(); new ResizeObserver(size).observe(canvas);
+      return { tick: t => { if (seen) b.frame(t, push); }, redraw: size };
+    }, () => {});
   }
 
   function staff() { // the pointer on the staff reads the section you are in

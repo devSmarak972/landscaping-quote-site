@@ -1,6 +1,6 @@
 # Tamp and Fall, driveways and patios (landscaping quote site)
 
-A one page site for a fictional driveway, patio and garden builder in Bristol, UK. It is a portfolio project. The firm, its prices and its working terms are made up. Every picture is drawn in code (Three.js, canvas, SVG). There are no photos. `img/day-*.webp` are renders of the site's own 3D model.
+A one page site for a fictional driveway, patio and garden builder in Bristol, UK. It is a portfolio project. The firm, its prices and its working terms are made up. Every picture is drawn in code (Three.js, canvas, SVG). There are no photos. `img/*.webp` are renders of the site's own 3D model.
 
 ![Desktop opening](docs/desktop.png)
 

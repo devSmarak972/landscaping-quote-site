@@ -51,7 +51,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .stage { position: absolute; inset: 0 0 var(--base); }
 .stage-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .stage-still { position: absolute; right: 2%; bottom: 0; width: 60%; height: 92%; object-fit: contain; }
-.stage.live .stage-still { visibility: hidden; }
+.stage.live .stage-still, .stage:not(.live) canvas, .week-stage:not(.live) canvas, .bed:not(.live) canvas { visibility: hidden; } /* a lost canvas paints white */
 .hero-intro { position: absolute; left: var(--gutter); top: 13%; width: min(40%, 560px); }
 .hero-intro h1 { font-size: clamp(2.9rem, 5.6vw, 6.2rem); font-weight: 800; }
 .hero-intro p { margin: 22px 0 28px; font-size: clamp(1.125rem, 1.5vw, 1.4rem); max-width: 34ch; }
@@ -200,7 +200,7 @@ fieldset legend { font-weight: 700; font-size: 1.125rem; padding: 0; margin-bott
 .week-copy h2 { font-size: clamp(2.2rem, 3.4vw, 3.4rem); }
 .week-stage { grid-area: 1 / 2; position: relative; overflow: hidden; background: var(--sky); }
 .week-stage canvas, .week-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.week-stage.live .week-img { visibility: hidden; } .week-stage:not(.live) canvas { display: none; }
+.week-stage.live .week-img { visibility: hidden; }
 .days { display: grid; gap: 6px; }
 .days button { width: 100%; min-height: 46px; padding: 4px 16px; text-align: left; background: none; border: 2px dashed var(--slate-2); font: 700 1.4rem/1 var(--display); cursor: pointer; }
 .days :is(.on, .done) button { background: linear-gradient(rgba(255, 255, 255, .2) 0 5px, transparent 5px calc(100% - 7px), rgba(20, 5, 0, .32) calc(100% - 7px)), #8f3f2b; border-color: transparent; color: #fff; }
@@ -231,7 +231,7 @@ html:not(.js) .days button { border: 0; padding: 0; }
 .plants-copy { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 50px; align-items: end; padding: 0 var(--gutter); }
 .bed { position: relative; height: clamp(250px, 31vw, 480px); margin-top: 10px; overflow: hidden; }
 .bed canvas, .bed img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
-.bed.live img { visibility: hidden; } .bed:not(.live) canvas { display: none; }
+.bed.live img { visibility: hidden; }
 .plant-list, .plant-tags { display: grid; grid-template-columns: repeat(4, 1fr); background: #4b3226; color: #fff; }
 .plant-list { padding: 24px 0 34px; } .plant-list li { text-align: center; padding: 0 clamp(16px, 2.4vw, 46px); } .plant-list p { margin-top: 4px; }
 .plant-tags { display: none; }
@@ -279,7 +279,7 @@ html:not(.js) .layers { background: #6d4733; } html:not(.js) .layers li { height
   .choices { margin-top: 26px; order: 2; } .plan-col { order: 1; } .ask { order: 4; margin-top: 0; }
   .fields, .ask, .rule-pair, .bay { grid-template-columns: minmax(0, 1fr); } .course { background: #eef2f3 !important; } .price { padding-top: 0; }
   .hero-pin { --base: 214px; }
-  .stage { top: 292px; }
+  .stage { top: 292px; } .motion .stage-still { inset: 0; width: 100%; height: 100%; }
   .hero-intro { left: 16px; right: 16px; top: 66px; width: auto; }
   .hero-intro h1 { font-size: clamp(2.6rem, 11.4vw, 5rem); }
   .hero-intro p { margin: 12px 0 0; }

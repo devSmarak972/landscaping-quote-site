@@ -566,6 +566,7 @@ const away = (o, t) => { o.position.y += 0.9 * t * t; o.scale.setScalar(Math.max
   }
   return {
     st, frame, house, plot,
+    redraw() { last = -1; },
     resize(w, h, dpr) { renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); st.aspect = w / h; },
     /* the opening: the model rises out of the table, house first */
     introParts: [plot, house, skip, digger]
