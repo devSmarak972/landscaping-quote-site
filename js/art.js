@@ -164,55 +164,36 @@ export function driveSection(cv, permeable) {
   };
 }
 
-/* ---------- planting ---------- */
-export function plantsArt(cv) {
-  let g, W, H, list = []; const base = () => H - 34;
-  function layout() {
-    g = fitCanvas(cv); W = cv.clientWidth; H = cv.clientHeight;
-    const R = rng(14), inset = Math.min(110, W * 0.09), n = Math.max(7, Math.round(W / 92)); list = [];
-    for (let i = 0; i < n; i++) {
-      const kind = [0, 1, 2, 3][Math.min(3, Math.floor(i / n * 4))], x = inset + (i + 0.5 + (R() - 0.5) * 0.3) / n * (W - inset * 2), u = H / 420 * (0.86 + R() * 0.3), stems = [];
-      const m = [34, 60, 30, 13][kind];
-      for (let s = 0; s < m; s++) stems.push({ l: (R() - 0.5) * 2, h: 0.7 + R() * 0.35, w: R() * 6, c: R() });
-      list.push({ kind, x, u, stems, d: R() * 0.18 + i / n * 0.28 });
-    }
-  }
-  layout();
-  return {
-    layout,
-    draw(p, t, push) {
-      g.clearRect(0, 0, W, H);
-      const y0 = base();
-      for (const q of list) {
-        const gr = clamp((p - q.d) / 0.5); if (!gr) continue;
-        q.stems.forEach((s, i) => {
-          const r = clamp(gr * 1.4 - (i % 7) * 0.05), sway = Math.sin(t * 1.5 + s.w + q.x * 0.01) * 10 * q.u + push * 60 * q.u;
-          if (!r) return;
-          g.lineCap = 'round';
-          if (q.kind === 0) { // lavender
-            const h = 250 * q.u * s.h * r, x = q.x + s.l * 96 * q.u * r + sway * r, y = y0 - h * (1 - Math.abs(s.l) * 0.22);
-            g.strokeStyle = s.c > 0.5 ? '#7d9479' : '#93a88c'; g.lineWidth = 3 * q.u; g.beginPath(); g.moveTo(q.x + s.l * 22 * q.u, y0); g.quadraticCurveTo(q.x + s.l * 40 * q.u, y0 - h * 0.6, x, y); g.stroke();
-            const f = clamp((r - 0.55) / 0.45); if (f) for (let k = 0; k < 7; k++) { g.fillStyle = ['#6a4c9c', '#8867bd', '#573d87'][(k + i) % 3]; const e = back(f); g.beginPath(); g.ellipse(x + (k % 2 ? 3 : -3) * q.u + s.l * k * 1.6, y - k * 8.5 * q.u, 5.4 * q.u * e, 5 * q.u * e, 0, 0, 7); g.fill(); }
-          } else if (q.kind === 1) { // feather grass
-            const h = 330 * q.u * s.h * r, x = q.x + s.l * 150 * q.u * r + sway * 2 * r, y = y0 - h * (1 - Math.abs(s.l) * 0.36);
-            g.strokeStyle = ['#b99a54', '#cfb676', '#97824a', '#dccb98'][i % 4]; g.lineWidth = (1 + s.c * 1.6) * q.u + 0.4; g.beginPath(); g.moveTo(q.x + s.l * 14 * q.u, y0); g.quadraticCurveTo(q.x + s.l * 30 * q.u, y0 - h, x, y); g.stroke();
-            if (r > 0.8) { g.globalAlpha = (r - 0.8) * 4; g.strokeStyle = '#eee1ba'; g.lineWidth = 3.4 * q.u; g.beginPath(); g.moveTo(x, y); g.lineTo(x + s.l * 24 * q.u + sway * 0.5, y + 22 * q.u); g.stroke(); g.globalAlpha = 1; }
-          } else if (q.kind === 2) { // geranium: lobed leaves, five petal flowers
-            const h = 170 * q.u * s.h * r, x = q.x + s.l * 130 * q.u * r + sway * 0.6 * r, y = y0 - h * (1 - Math.abs(s.l) * 0.5);
-            g.strokeStyle = '#5d7c4c'; g.lineWidth = 2.6 * q.u; g.beginPath(); g.moveTo(q.x + s.l * 10 * q.u, y0); g.quadraticCurveTo(q.x + s.l * 60 * q.u, y0 - h * 0.8, x, y); g.stroke();
-            if (i % 2) { g.fillStyle = s.c > 0.5 ? '#4f7443' : '#658a55'; for (let k = -2; k < 3; k++) { g.save(); g.translate(x, y); g.rotate(k * 0.62 + s.l); g.beginPath(); g.ellipse(0, -15 * q.u * r, 7.5 * q.u * r, 17 * q.u * r, 0, 0, 7); g.fill(); g.restore(); } }
-            else { const f = back(clamp((r - 0.6) / 0.4)); if (f > 0) { for (let k = 0; k < 5; k++) { g.save(); g.translate(x, y); g.rotate(k * 1.257 + s.w); g.fillStyle = s.c > 0.5 ? '#5a63c4' : '#7379d6'; g.beginPath(); g.ellipse(0, -13 * q.u * f, 10 * q.u * f, 13 * q.u * f, 0, 0, 7); g.fill(); g.restore(); } g.fillStyle = '#f4ecf7'; g.beginPath(); g.arc(x, y, 5 * q.u * f, 0, 7); g.fill(); } }
-          } else { // hart's tongue fern: single straps that uncurl
-            const h = 250 * q.u * s.h * r, x = q.x + s.l * 165 * q.u * r + sway * 0.7 * r, y = y0 - h * (1 - Math.abs(s.l) * 0.55), mx = q.x + s.l * 40 * q.u, my = y0 - h * 1.05, w = 15 * q.u * r;
-            g.fillStyle = ['#3d6a47', '#4d7f55', '#335b3d'][i % 3]; g.beginPath(); g.moveTo(q.x - 3, y0);
-            g.quadraticCurveTo(mx - w * 1.6, my, x, y); g.quadraticCurveTo(mx + w * 1.6, my + w, q.x + 3, y0); g.fill();
-            g.strokeStyle = '#86ac7d'; g.lineWidth = 2 * q.u; g.beginPath(); g.moveTo(q.x, y0); g.quadraticCurveTo(mx, my + w * 0.4, x, y); g.stroke();
-          }
-        });
-      }
-      for (let x = -20, i = 0; x < W; x += 104, i++) { const k = clamp(p * 5 - x / W * 1.6), y = y0 + (1 - k) * 60; g.fillStyle = ['#a5583f', '#8b4637', '#b96a4e', '#74383a'][i % 4]; g.fillRect(x, y, 101, 40); g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(x, y, 101, 5); }
-    }
-  };
+/* ---------- one car space in blocks, the first 5 square metres in sand ---------- */
+export function bayArt(cv) {
+  const g = fitCanvas(cv), W = cv.clientWidth, H = cv.clientHeight, s = W / 4.8, R = rng(7);
+  g.fillStyle = '#3b3036'; g.fillRect(0, 0, W, H);
+  bondUnits('herringbone90', 0, 0, 4.8, 2.4).forEach(u => brick(g, u.x * s, u.y * s, u.a, 0.2 * s, 0.1 * s, u.x < 5 / 2.4 ? ['#e4b458', '#d8a748', '#ecc170'][R() * 3 | 0] : BRICKS[R() * BRICKS.length | 0]));
+  g.strokeStyle = '#2b343b'; g.lineWidth = 6; g.strokeRect(3, 3, W - 6, H - 6);
+  g.beginPath(); g.moveTo(5 / 2.4 * s, 0); g.lineTo(5 / 2.4 * s, H); g.stroke();
+  g.font = '800 22px Rokkitt, serif'; g.textBaseline = 'middle';
+  [['5 m²', 14], ['11.5 m² in all', 5 / 2.4 * s + 14]].forEach(([x, px]) => { const w = g.measureText(x).width; g.fillStyle = '#f4f6f6'; g.fillRect(px, H / 2 - 18, w + 20, 36); g.fillStyle = '#2b343b'; g.fillText(x, px + 10, H / 2 + 2); });
+}
+
+/* ---------- the cut through the drive painted on the site board, one layer per step ---------- */
+export function specArt(cv, k) {
+  const g = fitCanvas(cv), W = cv.clientWidth, H = cv.clientHeight, R = rng(5), x0 = W * 0.1, x1 = W * 0.56, top = 26, bot = H - 14, d = bot - top;
+  const rect = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  const dots = (cs, y0, y1, n, r) => { for (let i = 0; i < n; i++) { g.fillStyle = cs[i % cs.length]; g.beginPath(); g.ellipse(x0 + 3 + R() * (x1 - x0 - 6), y0 + r + R() * Math.max(0, y1 - y0 - 2 * r), r * (0.7 + R() * 0.5), r * 0.75, R() * 3, 0, 7); g.fill(); } };
+  const yS = top + d * 0.31, yG = top + d * 0.17;
+  g.clearRect(0, 0, W, H);
+  rect("#6d4733", 0, top, W * 0.66, H - top); rect('#dcb47a', x0, top, x1 - x0, d); // the pit shows the board behind it
+  if (k >= 1) { rect('#5d6367', x0, yS, x1 - x0, bot - yS); dots(['#8b9196', '#a3a8ab', '#757b81'], yS, bot, 170, 5); }
+  if (k >= 2) { rect('#b98a4c', x0, yG, x1 - x0, yS - yG); dots(['#c99c5f', '#966a33'], yG, yS, 60, 1.6); }
+  if (k >= 4) for (let x = x0, i = 0; x < x1 - 2; x += (x1 - x0) / 8, i++) rect(BRICKS[i % 6], x + 1, top, (x1 - x0) / 8 - 2, yG - top);
+  if (k >= 5) [x0 - 12, x1].forEach(x => { rect('#a8a7a2', x - 8, top + 10, 28, d * 0.4); rect('#57494f', x, top - 7, 12, d * 0.36); });
+  if (k >= 6) for (let i = 0; i < 12; i++) { g.strokeStyle = i % 2 ? '#5f7c3f' : '#6a4c9c'; g.lineWidth = 2.5; const x = 8 + i * 2.6; g.beginPath(); g.moveTo(x, top); g.lineTo(x + (i - 6) * 1.3, 4 + (i % 3) * 5); g.stroke(); }
+  if (k === 3) { g.strokeStyle = '#2b343b'; g.lineWidth = 5; g.beginPath(); g.moveTo(x0 - 14, top - 4); g.lineTo(x1 + 14, top + 6); g.stroke(); g.strokeStyle = '#e6f51f'; g.lineWidth = 2.5; g.stroke(); [[x0 - 14, -14], [x1 + 14, -6]].forEach(([x, o]) => rect('#8a6436', x - 3, top + o, 6, 40)); }
+  if (k === 7) { g.fillStyle = '#7fd0f2'; for (let i = 0; i < 34; i++) { const x = x0 + (i % 9) * (x1 - x0) / 8 + (R() - 0.5) * 5, y = 4 + R() * (bot - 4); g.beginPath(); g.ellipse(x, y, 2.2, 5, 0, 0, 7); g.fill(); } }
+  const [label, a, b] = [['360 mm', top, bot], ['250 mm', yS, bot], ['50 mm', yG, yS], ['1 in 80', top - 4, top + 6], ['60 mm', top, yG], ['Concrete', top + 10, top + 10 + d * 0.4], ['Bed', 4, top], ['To ground', top, bot]][k];
+  g.strokeStyle = g.fillStyle = '#2b343b'; g.lineWidth = 2; const lx = W * 0.7;
+  g.beginPath(); g.moveTo(lx, a); g.lineTo(lx, b); g.moveTo(lx - 5, a); g.lineTo(lx + 5, a); g.moveTo(lx - 5, b); g.lineTo(lx + 5, b); g.stroke();
+  g.font = '700 17px "Sofia Sans", sans-serif'; g.textBaseline = 'middle'; g.fillText(label, lx + 9, Math.max(11, (a + b) / 2));
 }
 
 /* ---------- the name, laid in herringbone ---------- */

@@ -58,7 +58,7 @@
       <li><h2>Kerbs</h2><p>Edge blocks stand in wet concrete and hold the field in. Then the plate compactor beds the whole drive down.</p></li>
       <li><h2>Plants</h2><p>Lavender, grasses and one small tree along the edge. A solid drive can send its rain into this bed.</p></li>
       <li><h2>Rain</h2><p>On this permeable drive the rain runs into the joints, through the stone and into the ground below.</p></li>
-    </ol></div>
+    </ol><canvas class="spec" aria-hidden="true"></canvas></div>
     <ol class="course" aria-label="Steps of the build"><li><button type="button"><b>Dig</b></button></li><li><button type="button"><b>Stone</b></button></li><li><button type="button"><b>Sand</b></button></li><li><button type="button"><b>Lines</b></button></li><li><button type="button"><b>Blocks</b></button></li><li><button type="button"><b>Kerbs</b></button></li><li><button type="button"><b>Plants</b></button></li><li><button type="button"><b>Rain</b></button></li></ol>
   </div>
 </section>
@@ -91,18 +91,6 @@
       <p class="hint">Drag a corner, or tab to it and use the arrow keys. Each press moves it 10 cm.</p>
     </div>
 
-    <div class="choices">
-      <fieldset><legend>Where is it?</legend><div class="opts opts-swatch">
-        <label><input type="radio" name="place" value="front" checked><span><canvas width="200" height="110" aria-hidden="true"></canvas><b>Front, for cars</b></span></label>
-        <label><input type="radio" name="place" value="back"><span><canvas width="200" height="110" aria-hidden="true"></canvas><b>Back garden</b></span></label>
-      </div></fieldset>
-      <fieldset><legend>Surface</legend><div class="opts opts-swatch" id="materials"></div></fieldset>
-      <fieldset id="bond-set"><legend>Bond</legend><div class="opts opts-swatch" id="bond-opts"></div></fieldset>
-      <fieldset><legend>What is there now?</legend><div class="opts opts-swatch" id="bases"></div></fieldset>
-      <fieldset id="drain-set"><legend>Where can the rain go?</legend><div class="opts opts-swatch" id="drains"></div></fieldset>
-    </div>
-
-
     <div class="result" aria-live="polite">
       <div id="o-ok">
         <p class="result-range"><span id="o-low">£0</span> to <span id="o-high">£0</span></p>
@@ -122,7 +110,19 @@
       </div>
     </div>
 
-    <fieldset class="enquiry">
+    <div class="choices">
+      <fieldset><legend>Where is it?</legend><div class="opts opts-swatch">
+        <label><input type="radio" name="place" value="front" checked><span><canvas width="200" height="110" aria-hidden="true"></canvas><b>Front, for cars</b></span></label>
+        <label><input type="radio" name="place" value="back"><span><canvas width="200" height="110" aria-hidden="true"></canvas><b>Back garden</b></span></label>
+      </div></fieldset>
+      <fieldset><legend>Surface</legend><div class="opts opts-swatch" id="materials"></div></fieldset>
+      <fieldset id="bond-set"><legend>Bond</legend><div class="opts opts-swatch" id="bond-opts"></div></fieldset>
+      <fieldset><legend>What is there now?</legend><div class="opts opts-swatch" id="bases"></div></fieldset>
+      <fieldset id="drain-set"><legend>Where can the rain go?</legend><div class="opts opts-swatch" id="drains"></div></fieldset>
+    </div>
+
+
+    <div class="ask"><fieldset class="enquiry">
       <legend>Send this to us</legend>
       <div class="fields">
         <p><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name"><span class="err" id="e-name"></span></p>
@@ -132,7 +132,7 @@
       </div>
       <button class="btn" type="submit">Send my enquiry</button>
       <p class="sent" id="sent" role="status" tabindex="-1"></p>
-    </fieldset>
+    </fieldset></div>
   </form>
 </section>
 
@@ -170,12 +170,8 @@
     <p>If your new front paving is more than 5 m² and does not let water through, it may need planning permission, unless the rain runs to a permeable area on your own land, such as a bed or a lawn.</p>
     <p>Paving that lets water through does not normally need permission, at any size. This is the rule for houses in England. Check with your council.</p>
     <figure class="bay">
-      <svg viewBox="0 0 520 262" role="img" aria-label="A one car space of 2.4 by 4.8 metres, which is 11.5 square metres, with the first 5 square metres marked. The mark covers less than half of it.">
-        <path d="M8 8h496v248H8z" fill="#b9c3c7"/><path d="M8 8h216v248H8z" fill="#e4b458"/>
-        <g class="bay-car"><path d="M50 62q0-22 26-25l76-5q62-5 132-3l98 4q42 4 60 42 12 28 12 57t-12 57q-18 38-60 42l-98 4q-70 2-132-3l-76-5q-26-3-26-25z" fill="#f4f6f6"/><path d="M50 62q0-22 26-25l76-5q62-5 132-3l98 4q42 4 60 42 12 28 12 57" fill="none" stroke="#2b343b" stroke-width="3"/><path d="M50 62v140q0 22 26 25l76 5q62 5 132 3l98-4q42-4 60-42 12-28 12-57" fill="none" stroke="#2b343b" stroke-width="3"/><path d="M152 46q-16 86 0 172l58-14q-10-72 0-144zM364 52q28 80 0 160l-66-12q12-68 0-136z" fill="#2b343b"/><path d="M168 38l150 2-22 14-82 2zM168 226l150-2-22-14-82-2z" fill="#4a555c"/></g>
-        <path d="M224 8v248" stroke="#2b343b" stroke-width="4" stroke-dasharray="12 8"/><path d="M8 8h496v248H8z" fill="none" stroke="#2b343b" stroke-width="4"/>
-      </svg>
-      <figcaption>One car space, 2.4 by 4.8 m, is 11.5 m². The sand part is 5 m².</figcaption>
+      <canvas class="bay-canvas" role="img" aria-label="A one car space of 2.4 by 4.8 metres paved in blocks. The first 5 square metres are sand coloured and cover less than half."></canvas>
+      <figcaption>One car space, 2.4 by 4.8 m, is 11.5 m². The sand coloured blocks are the first 5 m².</figcaption>
     </figure>
   </div>
   <div class="rule-pair">
@@ -185,15 +181,20 @@
 </section>
 
 <section class="week" id="week" aria-labelledby="week-title">
-  <h2 id="week-title">A 25 m² drive, day by day</h2>
-  <ol class="days">
-    <li><div class="day-pic"><img src="img/day-0.webp" width="760" height="500" alt=""><img class="day-now" src="img/day-1.webp" width="760" height="500" alt="The model plot on Monday"></div><h3>Monday</h3><p>Skip arrives by 8. Old surface out, ground dug, levels marked on the wall in pencil.</p></li>
-    <li><div class="day-pic"><img src="img/day-1.webp" width="760" height="500" alt=""><img class="day-now" src="img/day-2.webp" width="760" height="500" alt="The model plot on Tuesday"></div><h3>Tuesday</h3><p>Stone in and compacted, layer by layer. This is the noisy day, and the plate stops at 5.</p></li>
-    <li><div class="day-pic"><img src="img/day-2.webp" width="760" height="500" alt=""><img class="day-now" src="img/day-3.webp" width="760" height="500" alt="The model plot on Wednesday"></div><h3>Wednesday</h3><p>Lines up, bedding screeded, first blocks down from the straightest edge by lunch.</p></li>
-    <li><div class="day-pic"><img src="img/day-3.webp" width="760" height="500" alt=""><img class="day-now" src="img/day-4.webp" width="760" height="500" alt="The model plot on Thursday"></div><h3>Thursday</h3><p>Field finished, edges cut with a wet saw to keep the dust down, kerbs set in concrete.</p></li>
-    <li><div class="day-pic"><img src="img/day-4.webp" width="760" height="500" alt=""><img class="day-now" src="img/day-5.webp" width="760" height="500" alt="The model plot on Friday"></div><h3>Friday</h3><p>Planting in, joints brushed full, site washed. You walk it with us, then pay the balance. Cars can go on from Monday.</p></li>
-    <li class="week-foot"><p>Three people, one small digger, one skip. Rain that fills the dig adds a day, and we tell you the evening before.</p></li>
-  </ol>
+  <div class="week-pin">
+    <div class="week-stage" role="img" aria-label="The drive as it stands at the end of the chosen day"><img class="week-img" src="img/day-5.webp" width="1200" height="800" alt=""><canvas></canvas></div>
+    <div class="week-copy">
+      <h2 id="week-title">A 25 m² drive, day by day</h2>
+      <ol class="days">
+      <li><button type="button">Mon<span>day</span></button><p>Skip arrives by 8. Old surface out, ground dug, levels marked on the wall in pencil.</p></li>
+      <li><button type="button">Tue<span>sday</span></button><p>Stone in and compacted, layer by layer. This is the noisy day, and the plate stops at 5.</p></li>
+      <li><button type="button">Wed<span>nesday</span></button><p>Lines up, bedding screeded, first blocks down from the straightest edge by lunch.</p></li>
+      <li><button type="button">Thu<span>rsday</span></button><p>Field finished, edges cut with a wet saw to keep the dust down, kerbs set in concrete.</p></li>
+      <li><button type="button">Fri<span>day</span></button><p>Planting in, joints brushed full, site washed. You walk it with us, then pay the balance. Cars can go on from Monday.</p></li>
+      </ol>
+      <p class="week-foot">Three people, one small digger, one skip. Rain that fills the dig adds a day, and we tell you the evening before.</p>
+    </div>
+  </div>
 </section>
 
 <section class="rates" id="rates" aria-labelledby="rates-title">
@@ -215,7 +216,8 @@
 
 <section class="plants" id="planting" aria-labelledby="plants-title">
   <div class="plants-copy"><h2 id="plants-title">Plants that cope beside paving</h2><p>A bed one metre wide softens the paving and can take its rain. These four stand up to reflected heat and dry spells.</p></div>
-  <canvas class="plants-canvas" aria-hidden="true"></canvas>
+  <div class="bed"><img src="img/plants.webp" width="1400" height="440" alt="Lavender, feather grass, geranium and fern growing behind a block kerb"><canvas aria-hidden="true"></canvas></div>
+  <div class="plant-tags" aria-hidden="true"><span>Lavender</span><span>Grass</span><span>Geranium</span><span>Fern</span></div>
   <ul class="plant-list">
     <li><h3>Lavender Hidcote</h3><p>50 cm, full sun. Cut it back each August.</p></li>
     <li><h3>Mexican feather grass</h3><p>60 cm, sun. Moves in any wind.</p></li>

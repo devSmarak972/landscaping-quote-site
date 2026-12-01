@@ -1,6 +1,6 @@
 /* Drawings for every visitor, then motion only when html.motion is set and GSAP and Lenis have loaded.
    Reading text never animates. Headings are complete within 400 ms of arriving. */
-import { bondsArt, bondSample, BOND_ORDER, groundArt, driveSection, plantsArt, wordArt } from './art.js';
+import { bondsArt, bondSample, BOND_ORDER, groundArt, driveSection, bayArt, specArt, wordArt } from './art.js';
 import { createScene, STAGES } from './scene.js';
 import { MATERIALS } from './estimate.js';
 
@@ -11,7 +11,7 @@ const motion = root.classList.contains('motion') && gsap && ScrollTrigger && Spl
 if (!motion) root.classList.remove('motion');
 
 /* ---------- drawn for everyone ---------- */
-const bonds = bondsArt($('.bonds-canvas')), plants = plantsArt($('.plants-canvas')), word = wordArt($('.foot-word'));
+const bonds = bondsArt($('.bonds-canvas')), word = wordArt($('.foot-word'));
 const ground = groundArt($('.ground'), $('.ground-still'), $('.ground-water'));
 const samples = $$('.bond-list li').map(li => { const c = document.createElement('canvas'); c.setAttribute('aria-hidden', 'true'); li.append(c); return c; });
 const drawSamples = () => samples.forEach((c, i) => c.clientWidth && bondSample(c, BOND_ORDER[i]));
@@ -23,12 +23,21 @@ $$('.tapes li').forEach(li => {
   li.append(t);
 });
 
+/* three.js is one download, shared by the opening, the week and the planting bed */
+let three;
+const getThree = () => (three ||= import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'));
+/* the week without WebGL: the same days as still renders */
+const dayItems = $$('.days li');
+let setDay = k => { dayItems.forEach((li, i) => { li.classList.toggle('on', i === k); $('button', li).setAttribute('aria-pressed', String(i === k)); }); $('.week-img').src = `img/day-${k + 1}.webp`; };
+dayItems.forEach((li, k) => $('button', li).addEventListener('click', () => pickDay(k)));
+let pickDay = k => setDay(k);
+
 let wp = 1, bp = { p: motion ? 0 : 3 }, w0 = innerWidth;
 function paint() {
-  drawSamples(); bonds.draw(bp.p); plants.draw(1, 0, 0); word.draw(wp); ground.draw(3, 0);
+  drawSamples(); bonds.draw(bp.p); bayArt($('.bay-canvas')); word.draw(wp); ground.draw(3, 0);
   sections.forEach(d => { for (let i = 0; i < 120; i++) d(0.05, 0.75, 0); });
 }
-const relayout = () => { [bonds, plants, word, ground].forEach(a => a.layout()); paint(); };
+const relayout = () => { [bonds, word, ground].forEach(a => a.layout()); paint(); };
 paint();
 addEventListener('resize', () => { if (innerWidth !== w0) { w0 = innerWidth; relayout(); } });
 document.fonts?.ready.then(() => { relayout(); if (motion) start(); }); // text height sets where the soil layers sit
@@ -51,6 +60,7 @@ function start() {
   let push = 0; // scroll speed, about -1 to 1, shared by the sway and rain drawings
   gsap.ticker.add(() => { push += (gsap.utils.clamp(-1, 1, lenis.velocity / 60) - push) * 0.08; });
 
+  const live = (sel, fn) => { let on = false; ScrollTrigger.create({ trigger: sel, start: 'top bottom', end: 'bottom top', onToggle: s => { on = s.isActive; } }); gsap.ticker.add(t => { if (on) fn(t); }); };
   hero(); rest(); headings(); staff(); ScrollTrigger.refresh();
 
   function headings() { // laid like blocks in 0.36 s, started by time on arrival, so a heading never rests half laid
@@ -72,6 +82,7 @@ function start() {
       if (k === now) return;
       now = k;
       lis.forEach((li, i) => li.classList.toggle('on', i === Math.max(0, k)));
+      specArt($('.spec'), Math.max(0, k));
       cells.forEach((c, i) => { c.classList.toggle('laid', i <= k); c.classList.toggle('now', i === k); if (i === k) $('button', c).setAttribute('aria-current', 'step'); else $('button', c).removeAttribute('aria-current'); });
       gsap.set('.board, .pegs', { visibility: k < 0 ? 'hidden' : 'visible' });
       gsap.set('.hero-intro', { visibility: k < 0 ? 'visible' : 'hidden' });
@@ -87,7 +98,7 @@ function start() {
     $$('.course button').forEach((b, i) => b.addEventListener('click', () => { const t = tl.scrollTrigger, next = STAGES[i + 1] || 0.97; lenis.scrollTo(t.start + (t.end - t.start) * (STAGES[i] * 0.4 + next * 0.6), { duration: 1.2 }); }));
     ScrollTrigger.create({ trigger: '.hero', start: 'top bottom', end: 'bottom top', onToggle: s => { seen = s.isActive; } });
     try {
-      const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js');
+      const THREE = await getThree();
       const canvas = $('.stage-canvas'), m = createScene(THREE, canvas);
       const size = () => {
         m.resize(canvas.clientWidth, canvas.clientHeight, Math.min(small ? 1.5 : 1.75, devicePixelRatio || 1));
@@ -106,7 +117,6 @@ function start() {
   }
 
   function rest() {
-    const live = (sel, fn) => { let on = false; ScrollTrigger.create({ trigger: sel, start: 'top bottom', end: 'bottom top', onToggle: s => { on = s.isActive; } }); gsap.ticker.add(t => { if (on) fn(t); }); };
 
     /* bonds: the same blocks walk from one bond to the next */
     const items = $$('.bond-list li');
@@ -133,12 +143,7 @@ function start() {
     let level = 0, last = 0;
     ScrollTrigger.create({ trigger: '.rule-pair', start: 'top 70%', end: 'bottom 60%', onUpdate: s => { level = s.progress; } });
     live('.rule', t => { const dt = Math.min(0.05, t - last); last = t; sections.forEach(d => d(dt, level, Math.abs(push) * 1.5)); });
-    gsap.from('.bay-car', { x: 34, ease: 'none', scrollTrigger: { trigger: '.bay', start: 'top bottom', end: 'top 50%', scrub: 0.5 } });
-
-    /* week: each day is wiped over the day before */
-    $$('.day-now').forEach((im, i) => gsap.fromTo(im, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', ease: 'none', scrollTrigger: { trigger: small ? im : '.days', start: small ? 'top 85%' : `top ${88 - i * 9}%`, end: small ? 'top 40%' : `top ${62 - i * 9}%`, scrub: 0.4 } }));
-
-    live('.plants', t => plants.draw(1, t, push));
+    week(); bed();
 
     $$('.tapes li').forEach(li => gsap.fromTo($('.tape-blade', li), { xPercent: -55 }, { xPercent: 0, ease: 'power1.out', scrollTrigger: { trigger: li, start: 'top bottom', end: 'top 58%', scrub: 0.4 } }));
 
@@ -149,19 +154,53 @@ function start() {
     gsap.to('.brand-blocks rect', { rotation: 180, transformOrigin: '50% 50%', stagger: 0.12, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.6 } });
   }
 
+  /* one drive, one camera: scroll or a press picks the day, the work moves to the end of that day and stops there */
+  async function week() {
+    const ENDS = [0.156, 0.272, 0.56, 0.742, 0.845], st = { p: 0 };
+    let now = -1, model = null, seen = false;
+    const go = k => {
+      if (k === now) return;
+      now = k; setDay(k);
+      gsap.to(st, { p: ENDS[k], duration: 1.1, ease: 'power1.inOut', overwrite: true });
+    };
+    const trig = ScrollTrigger.create({ trigger: '.week', start: 'top top', end: 'bottom bottom', onUpdate: s => go(Math.min(4, Math.floor(s.progress * 5))) });
+    ScrollTrigger.create({ trigger: '.week', start: 'top bottom', end: 'bottom top', onToggle: s => { seen = s.isActive; } });
+    pickDay = k => lenis.scrollTo(trig.start + (trig.end - trig.start) * (k + 0.5) / 5, { duration: 0.8 });
+    go(0);
+    const THREE = await getThree().catch(() => null);
+    if (!THREE) return;
+    const canvas = $('.week-stage canvas'), m = createScene(THREE, canvas);
+    m.st.crop = 6.3; m.st.fix = [0.68, 0.58];
+    const size = () => m.resize(canvas.clientWidth, canvas.clientHeight, Math.min(1.5, devicePixelRatio || 1));
+    $('.week-stage').classList.add('live'); // shown first, so it has a size to measure
+    let drawn = -1;
+    size(); new ResizeObserver(() => { size(); drawn = -1; }).observe(canvas);
+    model = m; m.st.p = st.p; m.frame(0);
+    gsap.ticker.add(t => { if (!seen || st.p === drawn) return; drawn = model.st.p = st.p; model.frame(t); });
+  }
+
+  async function bed() {
+    const THREE = await getThree().catch(() => null);
+    if (!THREE) return;
+    const { createBed } = await import('./planting.js'), canvas = $('.bed canvas'), b = createBed(THREE, canvas);
+    const size = () => b.resize(canvas.clientWidth, canvas.clientHeight, Math.min(1.5, devicePixelRatio || 1));
+    $('.bed').classList.add('live');
+    size(); b.frame(0, 0); new ResizeObserver(() => { size(); b.frame(0, 0); }).observe(canvas);
+    live('.plants', t => b.frame(t, push));
+  }
+
   function staff() { // the pointer on the staff reads the section you are in
     const links = $$('.rail nav a'), targets = links.map(a => $(a.getAttribute('href'))), mark = $('.staff-mark');
-    const to = gsap.quickTo(mark, 'y', { duration: 0.5, ease: 'back.out(1.6)' });
     let now = -2;
     const read = () => {
       let k = -1; targets.forEach((t, i) => { if (t.getBoundingClientRect().top < innerHeight * 0.45) k = i; });
       if (k === now) return;
       now = k;
       links.forEach((a, i) => { a.classList.toggle('here', i === k); if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
-      gsap.set(mark, { autoAlpha: k < 0 ? 0 : 1 });
+      mark.style.visibility = k < 0 ? 'hidden' : 'visible';
       if (k < 0) return;
       const r = links[k].getBoundingClientRect();
-      to(r.top + r.height / 2);
+      mark.style.transform = `translateY(${r.top + r.height / 2}px)`; // same moment as the bold label
     };
     ScrollTrigger.create({ start: 0, end: 'max', onUpdate: read });
     addEventListener('resize', () => { now = -2; read(); });

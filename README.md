@@ -39,7 +39,7 @@ Reading text never animates. Motion belongs to the drawings, and large headings 
 - Bonds (pinned on wide screens): the same blocks walk from stretcher to basketweave to both herringbones.
 - Under the drive: the whole section is the soil, with water working down through the joints.
 - Planning rule: two live sections, one fills the gully, the other soaks away.
-- Week: renders of the same model, each day wiped over the day before.
-- Rates: tape measures pull out beside fixed prices. Planting sways with scroll speed. The footer name is laid in blocks.
+- Week: one 3D drive under one camera. Scroll or the day buttons pick a day, and the work runs to the end of that day and stops.
+- Rates: tape measures pull out beside fixed prices. Planting is a 3D bed (`js/planting.js`) that sways with scroll speed. The footer name is laid in blocks.
 
 With `prefers-reduced-motion`, without JavaScript or with the CDN blocked, nothing is pinned and all content shows.

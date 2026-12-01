@@ -239,7 +239,7 @@ export function createScene(THREE, canvas) {
     top.rotateX(-Math.PI / 2); top.translate((X0 + X1) / 2, 0, (Z0 + Z1) / 2);
     const mesh = new THREE.Mesh(top, mat); mesh.receiveShadow = true; mesh.castShadow = true;
     const sp = new Float32Array((NZ + 1) * 2 * 3), suv = new Float32Array((NZ + 1) * 2 * 2), idx = [];
-    for (let j = 0; j < NZ; j++) { const a = j * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    for (let j = 0; j < NZ; j++) { const a = j * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
     const sg = new THREE.BufferGeometry();
     sg.setAttribute('position', new THREE.BufferAttribute(sp, 3)); sg.setAttribute('uv', new THREE.BufferAttribute(suv, 2)); sg.setIndex(idx);
     sg.setAttribute('normal', new THREE.BufferAttribute(new Float32Array((NZ + 1) * 6).map((_, i) => (i % 3 === 0 ? 1 : 0)), 3));
@@ -360,7 +360,7 @@ export function createScene(THREE, canvas) {
   const pal = [0xb06750, 0x93534a, 0xc17c63, 0x7d5053, 0xb9705a, 0xa05f51, 0x755259].map(c => new THREE.Color(c));
   units.forEach((u, i) => blocks.setColorAt(i, pal[R() * pal.length | 0].clone().offsetHSL(0, 0, (R() - 0.5) * 0.04)));
   scene.add(blocks);
-  units.forEach(u => { u.spin = (R() - 0.5) * 3; u.h = 0.6 + R() * 0.5; });
+  units.forEach(u => { u.spin = (R() - 0.5) * 3; u.h = 0.4 + R() * 0.3; });
 
   /* kerbs: left side, house end, road end */
   const kerbs = [];
@@ -436,7 +436,8 @@ export function createScene(THREE, canvas) {
   const st = { p: 0, intro: 1, wet: 0, aspect: 1, free: 1 };
   const [sDig, sStone, sSand, sLines, sBlocks, sKerb, sPlant, sRain] = STAGES;
   const digFront = p => Z0 - 0.6 + span(p, sDig + 0.015, sStone - 0.02) * (Z1 - Z0 + 1.4);
-  const away = t => 14 * t * t * t; // machines are lifted out of the model
+  // machines are lifted a little and shrink away, so nothing flies across the house
+const away = (o, t) => { o.position.y += 0.9 * t * t; o.scale.setScalar(Math.max(0.001, 1 - t * t * t)); };
 
   function build(p) {
     const dig = digFront(p);
@@ -464,33 +465,34 @@ export function createScene(THREE, canvas) {
 
     // digger works backwards from the house to the road, then is lifted away
     const dt = span(p, sDig - 0.01, sStone - 0.015), leave = span(p, sStone - 0.015, sStone + 0.03);
-    digger.visible = leave < 1; digger.position.set(2.3, 0.02 + away(leave), Math.min(5.6, Math.max(1.6, dig + 2.5)));
+    digger.visible = leave < 1; digger.position.set(2.3, 0.02, Math.min(5.6, Math.max(1.6, dig + 2.5))); away(digger, leave);
     const cyc = dt * 5, c = cyc - Math.floor(cyc), swing = dt >= 1 ? 0 : smooth(span(c, 0.45, 0.65)) - smooth(span(c, 0.8, 1));
     const scoop = smooth(span(c, 0, 0.35)) - smooth(span(c, 0.7, 1));
     cab.rotation.y = swing * 1.5; boom.rotation.x = 0.62 + (dt > 0 ? swing * 0.2 - Math.sin(c * 6.28) * 0.12 : 0); stick.rotation.x = -1.5 - scoop * 0.55 + (dt > 0 ? 0 : 0.2); bucket.rotation.x = -0.2 + scoop * 1.1 - swing * 0.2;
     load.visible = c > 0.3 && c < 0.72 && dt > 0 && dt < 1;
     const fill = span(p, sDig + 0.02, sStone - 0.02);
     heap.visible = fill > 0.02; heap.position.y = 0.1 + fill * 0.75; rubble.forEach((r, i) => { r.visible = fill > i / 40; });
-    const skipOut = span(p, sPlant - 0.02, sPlant + 0.03); skip.visible = skipOut < 1; skip.position.y = -0.13 + away(skipOut);
+    const skipOut = span(p, sPlant - 0.02, sPlant + 0.03); skip.visible = skipOut < 1; skip.position.y = -0.13; away(skip, skipOut);
 
     const pa = span(p, sStone + 0.045, sSand - 0.005), pb = span(p, sKerb + 0.045, sPlant - 0.008), onB = p > sKerb + 0.02, pt = onB ? pb : pa;
     const pin = onB ? span(p, sKerb + 0.025, sKerb + 0.045) : span(p, sStone + 0.025, sStone + 0.045), pout = onB ? span(p, sPlant - 0.008, sPlant + 0.02) : span(p, sSand - 0.005, sSand + 0.02);
     plate.visible = pin > 0 && pout < 1;
-    plate.position.set(2.5 + Math.sin(pt * 20) * 1.45, (onB ? 0.005 : STONE) + away(1 - pin) + away(pout), Z0 + 0.5 + pt * (Z1 - Z0 - 1));
+    plate.position.set(2.5 + Math.sin(pt * 20) * 1.45, onB ? 0.005 : STONE, Z0 + 0.5 + pt * (Z1 - Z0 - 1));
+    away(plate, Math.max(1 - pin, pout));
     plate.rotation.y = Math.cos(pt * 20) * 0.7 + Math.PI;
     st.shake = pt > 0 && pt < 1;
 
     screed.visible = p > sSand - 0.015 && p < sLines + 0.025;
     const so = span(p, sLines, sLines + 0.025);
-    screed.position.set(Math.sin(sandF * 7) * 0.1, SAND + away(span(p, sSand + 0.008, sSand - 0.015)) + away(so), sandF);
+    screed.position.set(Math.sin(sandF * 7) * 0.1, SAND, sandF); away(screed, Math.max(span(p, sSand + 0.008, sSand - 0.015), so));
     rails.forEach(r => { r.visible = p > sSand && p < sLines + 0.01; });
 
-    pegs.forEach((g, i) => { const t = back(span(p, sLines + i * 0.004, sLines + 0.022 + i * 0.004)), out = span(p, sKerb - 0.02, sKerb + 0.01); g.visible = p > sLines + i * 0.004 && out < 1; g.position.y = 0.06 + (1 - t) * 1.2 + away(out); });
+    pegs.forEach((g, i) => { const t = back(span(p, sLines + i * 0.004, sLines + 0.022 + i * 0.004)), out = span(p, sKerb - 0.02, sKerb + 0.01); g.visible = p > sLines + i * 0.004 && out < 1; g.position.y = 0.06 + (1 - t) * 0.8; away(g, out); });
     lines.forEach((l, i) => { const t = smooth(span(p, sLines + 0.022 + i * 0.008, sLines + 0.034 + i * 0.008)), out = span(p, sKerb - 0.03, sKerb - 0.01); l.visible = t > 0 && out < 1; l.scale.set(1, Math.max(0.001, t * (1 - out)), 1); });
     const li = span(p, sLines + 0.045, sLines + 0.062), lo = span(p, sBlocks + 0.02, sBlocks + 0.04);
-    level.visible = li > 0 && lo < 1; level.position.set(2.3, 0.3 + away(1 - li) * 0.4 + away(lo), 1.35); level.rotation.z = (1 - li) * 0.5;
+    level.visible = li > 0 && lo < 1; level.position.set(2.3, 0.3, 1.35); away(level, Math.max(1 - li, lo)); level.rotation.z = (1 - li) * 0.5;
 
-    const bt = span(p, sBlocks, sKerb - 0.015), n = units.length, win = 70, head = bt * (n + win);
+    const bt = span(p, sBlocks, sKerb - 0.015), n = units.length, win = st.fix ? 3 : 34, head = bt * (n + win);
     for (let i = 0; i < n; i++) {
       const u = units[i], t = clamp((head - i) / win);
       if (t <= 0) { o3.scale.setScalar(0); }
@@ -500,7 +502,7 @@ export function createScene(THREE, canvas) {
     blocks.instanceMatrix.needsUpdate = true; blocks.visible = bt > 0;
 
     const kn = kerbs.length;
-    kerbs.forEach((k, i) => { const t = span(p, sKerb - 0.012 + i / kn * 0.05, sKerb + 0.006 + i / kn * 0.05); k.visible = t > 0; k.position.y = k.userData.y + (1 - t * t) * 1.6; k.rotation.z = (1 - t) * 0.6; });
+    kerbs.forEach((k, i) => { const t = span(p, sKerb - 0.012 + i / kn * 0.05, sKerb + 0.006 + i / kn * 0.05); k.visible = t > 0; k.position.y = k.userData.y + (1 - t * t) * 0.5; k.rotation.z = (1 - t) * 0.3; });
     bedding.visible = p > sKerb - 0.012;
 
     const gr = span(p, sPlant, sRain - 0.01);
@@ -546,6 +548,7 @@ export function createScene(THREE, canvas) {
       splash.instanceMatrix.needsUpdate = true;
     }
     // fit the whole model, from any angle, into the part of the stage the sign leaves free
+    if (st.fix) [st.az, st.el] = st.fix;
     const az = st.az + (1 - st.intro) * -0.5, rx = Math.cos(az), rz = -Math.sin(az), uy = Math.cos(st.el), uh = -Math.sin(st.el);
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     for (const [x, y, z] of HULL) {
@@ -553,7 +556,7 @@ export function createScene(THREE, canvas) {
       x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
     }
     let h = Math.max((y1 - y0) * 1.07, (x1 - x0) / (st.free * 0.96 * st.aspect)) * (1 + (1 - st.intro) * 0.2);
-    if (st.crop) { h = st.crop; x0 = 1 - h * st.aspect / 2; x1 = 1 + h * st.aspect / 2; y0 = -1 - h / 2; y1 = -1 + h / 2; } // day pictures: the drive only
+    if (st.crop) { h = Math.max(st.crop, 8 / st.aspect); x0 = 0.9 - h * st.aspect / 2; x1 = 0.9 + h * st.aspect / 2; y0 = -1 - h / 2; y1 = -1 + h / 2; } // the week: the drive only
     const d = 30, w = h * st.aspect, mx = (y0 + y1) / 2, right = st.crop ? x1 : x1 + w * st.free * 0.02 + (w * st.free * 0.96 - (x1 - x0)) / 2;
     cam.position.set(Math.sin(az) * Math.cos(st.el) * d, Math.sin(st.el) * d, Math.cos(az) * Math.cos(st.el) * d);
     cam.lookAt(0, 0, 0);
