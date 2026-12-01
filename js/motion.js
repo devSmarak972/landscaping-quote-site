@@ -28,7 +28,7 @@ let three;
 const getThree = () => (three ||= import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'));
 /* the week without WebGL: the same days as still renders */
 const dayItems = $$('.days li');
-let setDay = k => { dayItems.forEach((li, i) => { li.classList.toggle('on', i === k); $('button', li).setAttribute('aria-pressed', String(i === k)); }); $('.week-img').src = `img/day-${k + 1}.webp`; };
+let setDay = k => { dayItems.forEach((li, i) => { li.classList.toggle('on', i === k); li.classList.toggle('done', i < k); $('button', li).setAttribute('aria-pressed', String(i === k)); }); $('.week-img').src = `img/day-${k + 1}.webp`; };
 dayItems.forEach((li, k) => $('button', li).addEventListener('click', () => pickDay(k)));
 let pickDay = k => setDay(k);
 
@@ -145,13 +145,12 @@ function start() {
     live('.rule', t => { const dt = Math.min(0.05, t - last); last = t; sections.forEach(d => d(dt, level, Math.abs(push) * 1.5)); });
     week(); bed();
 
-    $$('.tapes li').forEach(li => gsap.fromTo($('.tape-blade', li), { xPercent: -55 }, { xPercent: 0, ease: 'power1.out', scrollTrigger: { trigger: li, start: 'top bottom', end: 'top 58%', scrub: 0.4 } }));
+    $$('.tapes li').forEach(li => gsap.fromTo($('.tape-blade', li), { xPercent: -30 }, { xPercent: 0, ease: 'power1.out', scrollTrigger: { trigger: li, start: 'top bottom', end: 'top 80%', scrub: 0.3 } }));
 
     /* the name is laid in blocks, quickly, when the footer arrives */
     const o = { p: 0 };
     wp = 0; word.draw(0);
     gsap.to(o, { p: 1, duration: 0.4, ease: 'none', onUpdate: () => { wp = o.p; word.draw(wp); }, scrollTrigger: { trigger: '.foot', start: 'top bottom' } });
-    gsap.to('.brand-blocks rect', { rotation: 180, transformOrigin: '50% 50%', stagger: 0.12, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.6 } });
   }
 
   /* one drive, one camera: scroll or a press picks the day, the work moves to the end of that day and stops there */
@@ -197,6 +196,7 @@ function start() {
       if (k === now) return;
       now = k;
       links.forEach((a, i) => { a.classList.toggle('here', i === k); if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+      gsap.fromTo('.brand-blocks rect', { rotation: 0 }, { rotation: 180, transformOrigin: '50% 50%', duration: 0.35, stagger: 0.04, ease: 'power2.inOut', overwrite: true }); // turns over once and ends assembled
       mark.style.visibility = k < 0 ? 'hidden' : 'visible';
       if (k < 0) return;
       const r = links[k].getBoundingClientRect();

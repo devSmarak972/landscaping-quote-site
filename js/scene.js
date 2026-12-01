@@ -66,8 +66,8 @@ export function createScene(THREE, canvas) {
     }
     speck(g, w, h, 300, ['rgba(40,15,10,.25)', 'rgba(255,220,200,.2)'], 0.5, 1.6);
   }, 1, 1);
-  const tBrick = brick('#cdbfb0', ['#a9583f', '#9b4c36', '#b5654a', '#8f4632', '#b86f55']);
-  tBrick.repeat.set(1.1, 1.1);
+  const tBrick = brick('#b48a76', ['#a65a43', '#9d523d', '#ad6049', '#98503c', '#b0684f']);
+  tBrick.repeat.set(0.72, 0.72);
   const tRoof = tex(256, 256, (g, w, h) => {
     g.fillStyle = '#463a41'; g.fillRect(0, 0, w, h);
     for (let r = 0; r < 12; r++) for (let c = -1; c < 10; c++) {
@@ -245,7 +245,7 @@ export function createScene(THREE, canvas) {
     sg.setAttribute('normal', new THREE.BufferAttribute(new Float32Array((NZ + 1) * 6).map((_, i) => (i % 3 === 0 ? 1 : 0)), 3));
     const skirt = new THREE.Mesh(sg, mat.clone()); skirt.material.side = THREE.DoubleSide;
     scene.add(mesh, skirt);
-    const noise = new Float32Array((NX + 1) * (NZ + 1)).map(() => (R() - 0.5) * 2);
+    const noise = new Float32Array((NX + 1) * (NZ + 1)).map((_, i) => (i % (NX + 1) === NX ? 0 : (R() - 0.5) * 2)); // the cut face stays straight
     const uv = top.attributes.uv;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, top.attributes.position.getX(i) * 1.6, top.attributes.position.getZ(i) * 1.6);
     return {
@@ -419,7 +419,7 @@ export function createScene(THREE, canvas) {
   pour.castShadow = true; pour.frustumCulled = false; scene.add(pour);
 
   /* ---------- rain ---------- */
-  const NR = 800, rp = new Float32Array(NR * 6), rainDrops = Array.from({ length: NR }, () => ({ x: WX + R() * (X1 - WX), z: BZ + 0.3 + R() * (EZ - BZ - 0.3), o: R(), v: 0.8 + R() * 0.5 }));
+  const NR = 1500, rp = new Float32Array(NR * 6), rainDrops = Array.from({ length: NR }, () => ({ x: -17 + R() * 32, z: -13 + R() * 28, o: R(), v: 0.8 + R() * 0.5 }));
   const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(rp, 3));
   const rain = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: 0xf4fbff, transparent: true, opacity: 0 })); rain.frustumCulled = false; scene.add(rain);
   const NW = 150, seep = new THREE.InstancedMesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({ color: 0x35b4ee }), NW);
@@ -502,7 +502,7 @@ const away = (o, t) => { o.position.y += 0.9 * t * t; o.scale.setScalar(Math.max
     blocks.instanceMatrix.needsUpdate = true; blocks.visible = bt > 0;
 
     const kn = kerbs.length;
-    kerbs.forEach((k, i) => { const t = span(p, sKerb - 0.012 + i / kn * 0.05, sKerb + 0.006 + i / kn * 0.05); k.visible = t > 0; k.position.y = k.userData.y + (1 - t * t) * 0.5; k.rotation.z = (1 - t) * 0.3; });
+    kerbs.forEach((k, i) => { const t = span(p, sKerb - 0.012 + i / kn * 0.05, sKerb + 0.006 + i / kn * 0.05); k.visible = t > 0; k.position.y = k.userData.y + (1 - t * t) * 0.16; });
     bedding.visible = p > sKerb - 0.012;
 
     const gr = span(p, sPlant, sRain - 0.01);
@@ -536,7 +536,7 @@ const away = (o, t) => { o.position.y += 0.9 * t * t; o.scale.setScalar(Math.max
     rain.material.opacity = st.wet * 0.95; rain.visible = st.wet > 0.02;
     seep.visible = splash.visible = st.wet > 0.02;
     if (rain.visible) {
-      rainDrops.forEach((d, i) => { const y = 8.5 - ((t * d.v * 9 + d.o * 9.2) % 8.8), q = i * 6; rp[q] = d.x - y * 0.06; rp[q + 1] = y; rp[q + 2] = d.z; rp[q + 3] = d.x - (y + 0.5) * 0.06; rp[q + 4] = y + 0.5; rp[q + 5] = d.z; });
+      rainDrops.forEach((d, i) => { const y = 11 - ((t * d.v * 9 + d.o * 15) % 15), q = i * 6; rp[q] = d.x - y * 0.06; rp[q + 1] = y; rp[q + 2] = d.z; rp[q + 3] = d.x - (y + 0.5) * 0.06; rp[q + 4] = y + 0.5; rp[q + 5] = d.z; });
       rg.attributes.position.needsUpdate = true;
       seeps.forEach((s, i) => {
         const f = (t * s.v * 0.35 + s.o) % 1, y = -0.02 - f * 1.38, inStone = y < STONE && y > DIG;

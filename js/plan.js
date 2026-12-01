@@ -123,6 +123,7 @@ function paint() {
   g.restore();
   g.lineWidth = Math.max(3, 0.055 * k); g.strokeStyle = '#3f2a38'; g.lineJoin = 'miter';
   g.beginPath(); p.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](q.x * k, q.y * k)); g.closePath(); g.stroke();
+  const mini = $('#o-mini'); mini.width = canvas.width; mini.height = canvas.height; mini.getContext('2d').drawImage(canvas, 0, 0);
   if (busy) queue();
 }
 const queue = () => { if (!raf) raf = requestAnimationFrame(paint); };
@@ -192,6 +193,7 @@ function count(low, high) {
     shown.low = Math.round(from.low + (low - from.low) * e); shown.high = Math.round(from.high + (high - from.high) * e);
     $('#o-low').textContent = gbp(shown.low); $('#o-high').textContent = gbp(shown.high);
     $('#o-tag').textContent = `${gbp(shown.low)} to ${gbp(shown.high)} including VAT at 20%`;
+    $('#o-mini-text').textContent = `${result.m2} m² in ${MATERIALS[state.material].name.toLowerCase()}, ${gbp(shown.low)} to ${gbp(shown.high)} including VAT`;
     if (t < 1) tick = requestAnimationFrame(step);
   })(t0);
 }
@@ -203,7 +205,7 @@ function quote() {
   $('#o-ok').hidden = $('#o-rule').hidden = !r.ok;
   $('#o-bad').hidden = r.ok;
   $('#o-tag').hidden = !r.ok;
-  if (!r.ok) { $('#o-bad').textContent = r.reason; $('#o-notes').textContent = ''; return; }
+  if (!r.ok) { $('#o-mini-text').textContent = r.reason; $('#o-bad').textContent = r.reason; $('#o-notes').textContent = ''; return; }
   count(...r.total);
   $('#o-net').textContent = r.net.map(gbp).join(' to ');
   $('#o-vat').textContent = r.vat.map(gbp).join(' to ');

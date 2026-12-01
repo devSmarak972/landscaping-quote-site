@@ -128,12 +128,13 @@ export function driveSection(cv, permeable) {
   const top = x => 168 + (permeable ? 0 : (x - 120) / 400 * 22); // solid drive falls to the road
   const still = document.createElement('canvas'); still.width = W * 2; still.height = H * 2;
   const s = still.getContext('2d'); s.scale(2, 2);
-  s.fillStyle = '#7c4733'; s.fillRect(0, 168, W, H); s.clearRect(528, 160, 112, 44); s.beginPath(); s.moveTo(92, 160); s.lineTo(530, 160); s.lineTo(530, top(530)); s.lineTo(92, top(92)); s.save(); s.clip(); s.clearRect(92, 150, 440, 60); s.restore();
-  for (let i = 0; i < 150; i++) { s.fillStyle = ['#6b3a28', '#8d5640', '#5c3122'][i % 3]; s.globalAlpha = 0.55; s.beginPath(); s.ellipse(R() * W, 190 + R() * 250, 5 + R() * 26, 2 + R() * 6, 0, 0, 7); s.fill(); } s.globalAlpha = 1;
+  s.fillStyle = '#93634a'; s.fillRect(0, 168, W, H); s.clearRect(528, 160, 112, 44); s.beginPath(); s.moveTo(92, 160); s.lineTo(530, 160); s.lineTo(530, top(530)); s.lineTo(92, top(92)); s.save(); s.clip(); s.clearRect(92, 150, 440, 60); s.restore();
+  for (let i = 0; i < 60; i++) { s.fillStyle = ['#85573f', '#a0725a', '#7a4e38'][i % 3]; s.globalAlpha = 0.6; s.beginPath(); s.ellipse(R() * W, 190 + R() * 250, 5 + R() * 26, 2 + R() * 6, 0, 0, 7); s.fill(); } s.globalAlpha = 1;
   // house wall
   s.fillStyle = '#e3c79a'; s.fillRect(0, 0, 92, 168); s.fillStyle = '#d9d3c4'; s.fillRect(0, 150, 98, 60); s.fillStyle = '#f4f3ee'; s.fillRect(22, 74, 62, 56); s.fillStyle = '#27414f'; s.fillRect(28, 80, 50, 44); s.fillStyle = '#f4f3ee'; s.fillRect(28, 100, 50, 4); s.fillRect(51, 80, 4, 44); s.fillStyle = '#d9d3c4'; s.fillRect(16, 130, 74, 8);
   const depth = permeable ? 150 : 84;
-  for (let i = 0; i < (permeable ? 1000 : 620); i++) { const x = 98 + R() * 428, y = top(x) + 34 + R() * (depth - 34); s.fillStyle = ['#8b9196', '#a3a8ab', '#757b81', '#676e74', '#b4b7b8'][R() * 5 | 0]; s.beginPath(); s.ellipse(x, y, 4 + R() * 6, 3 + R() * 4, R() * 3, 0, 7); s.fill(); }
+  s.fillStyle = '#5d666c'; s.beginPath(); s.moveTo(98, top(98) + 34); s.lineTo(528, top(528) + 34); s.lineTo(528, top(528) + depth); s.lineTo(98, top(98) + depth); s.fill();
+  for (let y = 40; y < depth - 4; y += permeable ? 15 : 9) for (let x = 106; x < 522; x += permeable ? 18 : 11) { const r = permeable ? 8.4 : 5; s.fillStyle = ['#a9b0b4', '#bcc2c5', '#98a0a5', '#c6cbcd'][R() * 4 | 0]; s.beginPath(); s.ellipse(x + (R() - 0.5) * 4 + (y % 2) * 5, top(x) + y + R() * 2, r, r * 0.76, R() * 3, 0, 7); s.fill(); }
   s.fillStyle = permeable ? '#c9bda4' : '#e4b458'; s.beginPath(); s.moveTo(98, top(98) + 22); s.lineTo(530, top(530) + 22); s.lineTo(530, top(530) + 36); s.lineTo(98, top(98) + 36); s.fill();
   for (let i = 0, x = 100; x < 524; x += 36, i++) { s.save(); s.translate(x, top(x)); s.rotate(permeable ? 0 : 0.055); s.fillStyle = (permeable ? ['#59616b', '#6b737c', '#4e565f'] : BRICKS)[i % 3]; s.fillRect(0, 0, permeable ? 31 : 34.5, 23); s.fillStyle = 'rgba(255,255,255,.22)'; s.fillRect(0, 0, 31, 3); s.restore(); }
   // kerb, road, gully
@@ -149,7 +150,7 @@ export function driveSection(cv, permeable) {
     fill += (target - fill) * Math.min(1, dt * 3);
     g.fillStyle = 'rgba(70,160,205,.9)'; g.fillRect(564, 334 - fill * 130, 52, fill * 130);
     if (fill > 0.93) { g.fillStyle = 'rgba(70,160,205,.75)'; const w = (fill - 0.93) / 0.07; g.beginPath(); g.ellipse(592, 205, 24 + 48 * w, 3 + 3 * w, 0, 0, 7); g.fill(); }
-    if (permeable) { g.fillStyle = 'rgba(70,170,220,.36)'; const h = 8 + level * 52; g.fillRect(98, 318 - h, 430, h); }
+    if (permeable) { g.fillStyle = 'rgba(38,150,215,.55)'; const h = 8 + level * 60; g.fillRect(98, 318 - h, 430, h); g.fillStyle = '#dff3ff'; g.fillRect(98, 318 - h, 430, 2); }
     else { g.strokeStyle = 'rgba(95,180,220,.9)'; g.lineWidth = 2 + level * 3.5; g.beginPath(); g.moveTo(100, top(100) - 1); g.lineTo(528, top(528) - 1); g.lineTo(552, 203); g.lineTo(572, 203); g.stroke(); }
     g.lineCap = 'round';
     for (const d of drops) {
@@ -157,7 +158,7 @@ export function driveSection(cv, permeable) {
       else {
         if (permeable) { d.y += dt * (d.y < 200 ? 46 : 70); if (d.y > 204) d.x += Math.sin(d.y * 0.2 + d.v) * 0.7; if (d.y > 300) d.m = 2; }
         else { d.x += dt * (110 + d.v * 0.25); d.y = d.x < 528 ? top(d.x) - 3 : Math.min(202, d.y + dt * 80); if (d.x > 590) d.m = 2; }
-        g.fillStyle = permeable ? '#58c1f5' : '#d8f2ff'; g.beginPath(); g.ellipse(d.x, d.y, permeable ? 2.4 : 4, permeable ? 4.4 : 2, 0, 0, 7); g.fill();
+        g.fillStyle = permeable ? '#1f8fd0' : '#d8f2ff'; g.beginPath(); g.ellipse(d.x, d.y, permeable ? 3 : 5, permeable ? 6 : 2.6, 0, 0, 7); g.fill();
         if (d.m === 2) { d.m = 0; d.x = 100 + R() * 420; d.y = -R() * 120; }
       }
     }
@@ -182,7 +183,7 @@ export function specArt(cv, k) {
   const dots = (cs, y0, y1, n, r) => { for (let i = 0; i < n; i++) { g.fillStyle = cs[i % cs.length]; g.beginPath(); g.ellipse(x0 + 3 + R() * (x1 - x0 - 6), y0 + r + R() * Math.max(0, y1 - y0 - 2 * r), r * (0.7 + R() * 0.5), r * 0.75, R() * 3, 0, 7); g.fill(); } };
   const yS = top + d * 0.31, yG = top + d * 0.17;
   g.clearRect(0, 0, W, H);
-  rect("#6d4733", 0, top, W * 0.66, H - top); rect('#dcb47a', x0, top, x1 - x0, d); // the pit shows the board behind it
+  rect("#6d4733", 0, top, W * 0.66, H - top); g.clearRect(x0, top, x1 - x0, d); // the pit shows the board behind it
   if (k >= 1) { rect('#5d6367', x0, yS, x1 - x0, bot - yS); dots(['#8b9196', '#a3a8ab', '#757b81'], yS, bot, 170, 5); }
   if (k >= 2) { rect('#b98a4c', x0, yG, x1 - x0, yS - yG); dots(['#c99c5f', '#966a33'], yG, yS, 60, 1.6); }
   if (k >= 4) for (let x = x0, i = 0; x < x1 - 2; x += (x1 - x0) / 8, i++) rect(BRICKS[i % 6], x + 1, top, (x1 - x0) / 8 - 2, yG - top);

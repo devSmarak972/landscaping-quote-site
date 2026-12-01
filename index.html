@@ -31,7 +31,7 @@
   <a class="brand" href="#top" aria-label="Tamp and Fall, back to top"><svg viewBox="0 0 48 48" aria-hidden="true"><g class="brand-blocks"><rect x="2" y="2" width="20" height="10"/><rect x="24" y="2" width="10" height="20"/><rect x="2" y="14" width="10" height="20"/><rect x="14" y="24" width="20" height="10"/><rect x="36" y="14" width="10" height="20"/><rect x="14" y="36" width="10" height="10"/><rect x="26" y="36" width="20" height="10"/></g></svg><span>Tamp and Fall</span></a>
   <nav aria-label="Sections"><a href="#price">Estimate</a><a href="#bonds">Bonds</a><a href="#ground">Under the drive</a><a href="#rule">Planning rule</a><a href="#week">A week on site</a><a href="#rates">Rates</a><a href="#planting">Planting</a><a href="#questions">Questions</a></nav>
   <a class="btn rail-cta" href="#price">Price my drive</a>
-  <div class="staff" aria-hidden="true"><svg width="100%" height="100%"><defs><pattern id="staff" width="30" height="120" patternUnits="userSpaceOnUse"><path d="M0 0h14v10H0zM0 20h14v10H0zM0 40h14v10H0zM0 0h7v50H0z" fill="#2b343b"/><path d="M16 60h14v10H16zM16 80h14v10H16zM16 100h14v10H16zM23 60h7v50h-7z" fill="#a8482f"/></pattern></defs><rect width="30" height="100%" fill="url(#staff)"/></svg><i class="staff-mark"></i></div>
+  <div class="staff" aria-hidden="true"><svg width="100%" height="100%"><defs><pattern id="staff" width="30" height="120" patternUnits="userSpaceOnUse"><path d="M0 0h14v10H0zM0 20h14v10H0zM0 40h14v10H0zM0 0h7v50H0z" fill="#2b343b"/><path d="M16 60h14v10H16zM16 80h14v10H16zM16 100h14v10H16zM23 60h7v50h-7z" fill="#a8482f"/></pattern></defs><rect width="30" height="100%" fill="url(#staff)"/></svg><svg class="staff-mark" viewBox="0 0 54 32"><path d="M3 16 20 2h32v28H20z" fill="#e6f51f" stroke="#2b343b" stroke-width="3" stroke-linejoin="round"/></svg></div>
 </header>
 
 <main>
@@ -49,7 +49,7 @@
       <p>Drives, patios and front gardens across Bristol. Draw yours and get a price range with VAT.</p>
       <a class="btn" href="#price">Price my drive</a>
     </div>
-    <div class="board"><ol class="build">
+    <div class="board"><div class="face"><ol class="build">
       <li><h2>Dig</h2><p>The old slabs go in the skip. Then we dig out the ground: 250 mm for a standard drive, about 360 mm for one that drains through.</p></li>
       <li><h2>Stone</h2><p>Crushed stone goes in and is compacted in layers of 100 mm or less. This sub-base carries the weight of the car.</p></li>
       <li><h2>Sand</h2><p>A straight board pulls the bedding level over two rails. Permeable drives get fine grit here, so water keeps moving.</p></li>
@@ -58,7 +58,7 @@
       <li><h2>Kerbs</h2><p>Edge blocks stand in wet concrete and hold the field in. Then the plate compactor beds the whole drive down.</p></li>
       <li><h2>Plants</h2><p>Lavender, grasses and one small tree along the edge. A solid drive can send its rain into this bed.</p></li>
       <li><h2>Rain</h2><p>On this permeable drive the rain runs into the joints, through the stone and into the ground below.</p></li>
-    </ol><canvas class="spec" aria-hidden="true"></canvas></div>
+    </ol><canvas class="spec" aria-hidden="true"></canvas></div></div>
     <ol class="course" aria-label="Steps of the build"><li><button type="button"><b>Dig</b></button></li><li><button type="button"><b>Stone</b></button></li><li><button type="button"><b>Sand</b></button></li><li><button type="button"><b>Lines</b></button></li><li><button type="button"><b>Blocks</b></button></li><li><button type="button"><b>Kerbs</b></button></li><li><button type="button"><b>Plants</b></button></li><li><button type="button"><b>Rain</b></button></li></ol>
   </div>
 </section>
@@ -122,7 +122,7 @@
     </div>
 
 
-    <div class="ask"><fieldset class="enquiry">
+    <div class="ask"><figure class="ask-job"><canvas id="o-mini" aria-hidden="true"></canvas><figcaption id="o-mini-text"></figcaption></figure><fieldset class="enquiry">
       <legend>Send this to us</legend>
       <div class="fields">
         <p><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name"><span class="err" id="e-name"></span></p>
@@ -171,7 +171,7 @@
     <p>Paving that lets water through does not normally need permission, at any size. This is the rule for houses in England. Check with your council.</p>
     <figure class="bay">
       <canvas class="bay-canvas" role="img" aria-label="A one car space of 2.4 by 4.8 metres paved in blocks. The first 5 square metres are sand coloured and cover less than half."></canvas>
-      <figcaption>One car space, 2.4 by 4.8 m, is 11.5 m². The sand coloured blocks are the first 5 m².</figcaption>
+      <figcaption>One car space, 2.4 by 4.8 m, is 11.5 m². The sand coloured blocks are the first 5&nbsp;m².</figcaption>
     </figure>
   </div>
   <div class="rule-pair">
@@ -201,8 +201,15 @@
   <div class="rates-side">
     <h2 id="rates-title">Rates per square metre</h2>
     <p>Laid on a standard dig, before VAT. Set up is £650 to £900 a job and edging is £24 to £33 a metre.</p>
-    <p>Adds to the price: old concrete to break out (£18 to £28 a square metre), soft clay (£20 to £34), a new soakaway (£850 to £1,250).</p>
-    <p>Takes off: sound hardcore we can build on (£7 to £9).</p>
+    <table class="adjust">
+      <caption>Then add or take off</caption>
+      <tbody>
+        <tr><th scope="row">Old concrete to break out</th><td>add £18 to £28 per&nbsp;m²</td></tr>
+        <tr><th scope="row">Soft clay</th><td>add £20 to £34 per&nbsp;m²</td></tr>
+        <tr><th scope="row">New soakaway</th><td>add £850 to £1,250</td></tr>
+        <tr><th scope="row">Sound hardcore to build on</th><td>take off £7 to £9 per&nbsp;m²</td></tr>
+      </tbody>
+    </table>
   </div>
   <ul class="tapes">
     <li data-mat="gravel"><h3>Gravel in grids</h3><b>£46 to £63</b></li>
